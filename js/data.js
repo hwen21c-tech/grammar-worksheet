@@ -43,7 +43,21 @@
     { n: 'Dad', e: '👨', g: 'm', ko: '아빠' },
     { n: 'Mom', e: '👩‍🦰', g: 'f', ko: '엄마' },
     { n: 'Ella', e: '👧🏻', g: 'f', ko: '엘라' },
-    { n: 'Sam', e: '👦🏽', g: 'm', ko: '샘' }
+    { n: 'Sam', e: '👦🏽', g: 'm', ko: '샘' },
+    { n: 'Yuna', e: '👧🏽', g: 'f', ko: '유나' },
+    { n: 'Minho', e: '👦🏼', g: 'm', ko: '민호' },
+    { n: 'Jisoo', e: '👩🏻', g: 'f', ko: '지수' },
+    { n: 'Nara', e: '🧒🏽', g: 'f', ko: '나라' },
+    { n: 'Leo', e: '👦🏾', g: 'm', ko: '레오' },
+    { n: 'Hana', e: '👧🏼', g: 'f', ko: '하나' },
+    { n: 'Doyun', e: '🧑🏻', g: 'm', ko: '도윤' },
+    { n: 'Sora', e: '👩🏽', g: 'f', ko: '소라' },
+    { n: 'Kevin', e: '👦🏿', g: 'm', ko: '케빈' },
+    { n: 'Anna', e: '👧🏾', g: 'f', ko: '안나' },
+    { n: 'Chris', e: '🧑🏽', g: 'm', ko: '크리스' },
+    { n: 'Bomi', e: '👩🏼', g: 'f', ko: '보미' },
+    { n: 'Jun', e: '👦🏻', g: 'm', ko: '준' },
+    { n: 'Lily', e: '👧', g: 'f', ko: '릴리' }
   ];
   const BOYS = KIDS.filter(k => k.g === 'm');
   const GIRLS = KIDS.filter(k => k.g === 'f');
@@ -51,22 +65,34 @@
   const heShe = k => (k.g === 'm' ? 'he' : 'she');
 
   const VB = [
-    { b: 'play', s: 'plays', ing: 'playing', past: 'played', objs: ['soccer', 'tennis', 'baseball', 'the piano'] },
-    { b: 'read', s: 'reads', ing: 'reading', past: 'read', objs: ['books', 'comics', 'a story'] },
-    { b: 'eat', s: 'eats', ing: 'eating', past: 'ate', objs: ['apples', 'rice', 'bread'] },
-    { b: 'go', s: 'goes', ing: 'going', past: 'went', objs: ['to school', 'to the park'] },
-    { b: 'watch', s: 'watches', ing: 'watching', past: 'watched', objs: ['TV', 'movies'] },
-    { b: 'study', s: 'studies', ing: 'studying', past: 'studied', objs: ['English', 'math'] },
-    { b: 'clean', s: 'cleans', ing: 'cleaning', past: 'cleaned', objs: ['the room', 'the desk'] },
-    { b: 'make', s: 'makes', ing: 'making', past: 'made', objs: ['a cake', 'a snowman'] },
-    { b: 'drink', s: 'drinks', ing: 'drinking', past: 'drank', objs: ['milk', 'water'] },
-    { b: 'draw', s: 'draws', ing: 'drawing', past: 'drew', objs: ['pictures', 'a cat'] },
-    { b: 'fix', s: 'fixes', ing: 'fixing', past: 'fixed', objs: ['bikes', 'the robot'] },
-    { b: 'carry', s: 'carries', ing: 'carrying', past: 'carried', objs: ['a bag', 'the box'] },
-    { b: 'cook', s: 'cooks', ing: 'cooking', past: 'cooked', objs: ['dinner', 'pasta'] },
-    { b: 'sing', s: 'sings', ing: 'singing', past: 'sang', objs: ['songs', 'a song'] }
+    { b: 'play', s: 'plays', ing: 'playing', past: 'played', objs: ['soccer', 'tennis', 'baseball', 'the piano', 'the guitar', 'with friends'] },
+    { b: 'read', s: 'reads', ing: 'reading', past: 'read', objs: ['books', 'comics', 'a story', 'the news', 'a letter'] },
+    { b: 'eat', s: 'eats', ing: 'eating', past: 'ate', objs: ['apples', 'rice', 'bread', 'breakfast', 'noodles'] },
+    { b: 'go', s: 'goes', ing: 'going', past: 'went', objs: ['to school', 'to the park', 'to the zoo', 'to the library', 'home'] },
+    { b: 'watch', s: 'watches', ing: 'watching', past: 'watched', objs: ['TV', 'movies', 'a game', 'videos'] },
+    { b: 'study', s: 'studies', ing: 'studying', past: 'studied', objs: ['English', 'math', 'science', 'Korean'] },
+    { b: 'clean', s: 'cleans', ing: 'cleaning', past: 'cleaned', objs: ['the room', 'the desk', 'the window', 'the floor'] },
+    { b: 'make', s: 'makes', ing: 'making', past: 'made', objs: ['a cake', 'a snowman', 'a card', 'dinner'] },
+    { b: 'drink', s: 'drinks', ing: 'drinking', past: 'drank', objs: ['milk', 'water', 'juice', 'tea'] },
+    { b: 'draw', s: 'draws', ing: 'drawing', past: 'drew', objs: ['pictures', 'a cat', 'a house', 'a robot'] },
+    { b: 'fix', s: 'fixes', ing: 'fixing', past: 'fixed', objs: ['bikes', 'the robot', 'my toy', 'the chair'] },
+    { b: 'carry', s: 'carries', ing: 'carrying', past: 'carried', objs: ['a bag', 'the box', 'my books'] },
+    { b: 'cook', s: 'cooks', ing: 'cooking', past: 'cooked', objs: ['dinner', 'pasta', 'rice', 'soup'] },
+    { b: 'sing', s: 'sings', ing: 'singing', past: 'sang', objs: ['songs', 'a song', 'happy songs'] },
+    { b: 'jump', s: 'jumps', ing: 'jumping', past: 'jumped', objs: ['high', 'over the rope', 'on the bed'] },
+    { b: 'kick', s: 'kicks', ing: 'kicking', past: 'kicked', objs: ['the ball', 'a goal', 'the door'] },
+    { b: 'wash', s: 'washes', ing: 'washing', past: 'washed', objs: ['the dishes', 'my hands', 'the car'] },
+    { b: 'help', s: 'helps', ing: 'helping', past: 'helped', objs: ['my mom', 'the teacher', 'my friends', 'my dad'] },
+    { b: 'open', s: 'opens', ing: 'opening', past: 'opened', objs: ['the window', 'the box', 'the door'] },
+    { b: 'walk', s: 'walks', ing: 'walking', past: 'walked', objs: ['to school', 'the dog', 'in the park'] },
+    { b: 'talk', s: 'talks', ing: 'talking', past: 'talked', objs: ['to me', 'with friends', 'on the phone'] },
+    { b: 'swim', s: 'swims', ing: 'swimming', past: 'swam', objs: ['in the pool', 'very fast', 'with Dad'] },
+    { b: 'run', s: 'runs', ing: 'running', past: 'ran', objs: ['to school', 'very fast', 'in the park'] },
+    { b: 'write', s: 'writes', ing: 'writing', past: 'wrote', objs: ['a letter', 'my name', 'a story', 'an email'] },
+    { b: 'sleep', s: 'sleeps', ing: 'sleeping', past: 'slept', objs: ['well', 'in my room', 'on the sofa'] },
+    { b: 'teach', s: 'teaches', ing: 'teaching', past: 'taught', objs: ['English', 'math', 'us'] }
   ];
-  const ING_VB = VB.filter(v => ['play', 'read', 'eat', 'go', 'watch', 'study', 'clean', 'make', 'drink', 'draw', 'fix', 'carry', 'cook', 'sing'].indexOf(v.b) >= 0);
+  const ING_VB = VB;
 
   const NOUNS = [
     { n: 'apple', e: '🍎', ko: '사과', pl: 'apples' },
@@ -78,7 +104,21 @@
     { n: 'dog', e: '🐶', ko: '강아지', pl: 'dogs' },
     { n: 'umbrella', e: '☂️', ko: '우산', pl: 'umbrellas' },
     { n: 'ant', e: '🐜', ko: '개미', pl: 'ants' },
-    { n: 'pencil', e: '✏️', ko: '연필', pl: 'pencils' }
+    { n: 'pencil', e: '✏️', ko: '연필', pl: 'pencils' },
+    { n: 'igloo', e: '🛖', ko: '얼음집', pl: 'igloos' },
+    { n: 'elephant', e: '🐘', ko: '코끼리', pl: 'elephants' },
+    { n: 'insect', e: '🐛', ko: '곤충', pl: 'insects' },
+    { n: 'ostrich', e: '🦤', ko: '타조', pl: 'ostriches' },
+    { n: 'apron', e: '🥼', ko: '앞치마', pl: 'aprons' },
+    { n: 'ball', e: '⚽', ko: '공', pl: 'balls' },
+    { n: 'bag', e: '🎒', ko: '가방', pl: 'bags' },
+    { n: 'cup', e: '🥛', ko: '컵', pl: 'cups' },
+    { n: 'desk', e: '🪑', ko: '책상', pl: 'desks' },
+    { n: 'hat', e: '🧢', ko: '모자', pl: 'hats' },
+    { n: 'kite', e: '🪁', ko: '연', pl: 'kites' },
+    { n: 'robot', e: '🤖', ko: '로봇', pl: 'robots' },
+    { n: 'sticker', e: '⭐', ko: '스티커', pl: 'stickers' },
+    { n: 'toy', e: '🧸', ko: '장난감', pl: 'toys' }
   ];
   const isVowel = w => /^[aeiou]/i.test(w);
 
@@ -89,7 +129,12 @@
     { b: 'write', p: 'wrote', o: 'a letter' }, { b: 'run', p: 'ran', o: 'to the park' },
     { b: 'swim', p: 'swam', o: 'in the pool' }, { b: 'sing', p: 'sang', o: 'a song' },
     { b: 'drink', p: 'drank', o: 'some milk' }, { b: 'come', p: 'came', o: 'home early' },
-    { b: 'get', p: 'got', o: 'a gift' }, { b: 'sleep', p: 'slept', o: 'well' }
+    { b: 'get', p: 'got', o: 'a gift' }, { b: 'sleep', p: 'slept', o: 'well' },
+    { b: 'teach', p: 'taught', o: 'us English' }, { b: 'fly', p: 'flew', o: 'to Busan' },
+    { b: 'ride', p: 'rode', o: 'a bike' }, { b: 'speak', p: 'spoke', o: 'English' },
+    { b: 'meet', p: 'met', o: 'my friend' }, { b: 'find', p: 'found', o: 'a key' },
+    { b: 'lose', p: 'lost', o: 'my pencil' }, { b: 'throw', p: 'threw', o: 'a ball' },
+    { b: 'catch', p: 'caught', o: 'the ball' }, { b: 'stand', p: 'stood', o: 'in line' }
   ];
 
   /* 오답 태그 (약점 카운터 단위) */
@@ -306,7 +351,16 @@
         { s: 'he', be: 'Is', rest: 'a doctor', ko: '그는 의사야?' },
         { s: 'they', be: 'Are', rest: 'your friends', ko: '그들은 네 친구야?' },
         { s: 'it', be: 'Is', rest: 'a cat', ko: '그건 고양이야?' },
-        { s: 'we', be: 'Are', rest: 'late', ko: '우리 늦었어?' }
+        { s: 'we', be: 'Are', rest: 'late', ko: '우리 늦었어?' },
+        { s: 'she', be: 'Is', rest: 'at home', ko: '그녀는 집에 있어?' },
+        { s: 'you', be: 'Are', rest: 'ready', ko: '너 준비됐어?' },
+        { s: 'he', be: 'Is', rest: 'your brother', ko: '그는 네 형이야?' },
+        { s: 'they', be: 'Are', rest: 'in the park', ko: '그들은 공원에 있어?' },
+        { s: 'it', be: 'Is', rest: 'cold today', ko: '오늘 추워?' },
+        { s: 'we', be: 'Are', rest: 'good friends', ko: '우리는 좋은 친구야?' },
+        { s: 'she', be: 'Is', rest: 'happy', ko: '그녀는 행복해?' },
+        { s: 'they', be: 'Are', rest: 'hungry', ko: '그들은 배고파?' },
+        { s: 'he', be: 'Is', rest: 'at school', ko: '그는 학교에 있어?' }
       ]);
       const wrong = t.be === 'Is' ? 'Are' : 'Is';
       if (kind === 'order') {
@@ -343,8 +397,8 @@
         { w: 'Those', ko: '멀리 있는 여러 개', ctx: '멀리 있는', plural: true }
       ]);
       const noun = t.plural
-        ? pick(r, [['pencils', '연필들'], ['shoes', '신발들'], ['books', '책들'], ['apples', '사과들']])
-        : pick(r, [['book', '책'], ['bag', '가방'], ['cat', '고양이'], ['ball', '공']]);
+        ? pick(r, [['pencils', '연필들'], ['shoes', '신발들'], ['books', '책들'], ['apples', '사과들'], ['cats', '고양이들'], ['cups', '컵들'], ['hats', '모자들'], ['stickers', '스티커들']])
+        : pick(r, [['book', '책'], ['bag', '가방'], ['cat', '고양이'], ['ball', '공'], ['cup', '컵'], ['hat', '모자'], ['robot', '로봇'], ['kite', '연']]);
       const be = t.plural ? 'are' : 'is';
       const other = t.plural ? (t.w === 'These' ? 'Those' : 'These') : (t.w === 'This' ? 'That' : 'This');
       if (kind === 'mc') {
@@ -399,7 +453,7 @@
     }
   };
 
-  /* ============ STEP 2 — 아린 약점 클리닉 ============ */
+  /* ============ STEP 2 — 첫째 약점 클리닉 ============ */
   G.s2_do_does = {
     tag: 'do_does', step: 2, kinds: ['mc', 'ox', 'fix', 'order'],
     build(kind, r) {
@@ -441,7 +495,15 @@
         { stem: 'your friends', tail: 'like pizza?', aux: 'Do', right: 'Do your friends like pizza?', typ: 'do' },
         { stem: 'he', tail: 'a doctor?', aux: 'Is', right: 'Is he a doctor?', typ: 'be' },
         { stem: 'the cats', tail: 'hungry?', aux: 'Are', right: 'Are the cats hungry?', typ: 'be' },
-        { stem: 'Mina', tail: 'like apples?', aux: 'Does', right: 'Does Mina like apples?', typ: 'do' }
+        { stem: 'Mina', tail: 'like apples?', aux: 'Does', right: 'Does Mina like apples?', typ: 'do' },
+        { stem: 'your dad', tail: 'a cook?', aux: 'Is', right: 'Is your dad a cook?', typ: 'be' },
+        { stem: 'Jinu', tail: 'play the piano?', aux: 'Does', right: 'Does Jinu play the piano?', typ: 'do' },
+        { stem: 'we', tail: 'ready?', aux: 'Are', right: 'Are we ready?', typ: 'be' },
+        { stem: 'you', tail: 'like math?', aux: 'Do', right: 'Do you like math?', typ: 'do' },
+        { stem: 'the dogs', tail: 'in the park?', aux: 'Are', right: 'Are the dogs in the park?', typ: 'be' },
+        { stem: 'Amy', tail: 'at school?', aux: 'Is', right: 'Is Amy at school?', typ: 'be' },
+        { stem: 'your brother', tail: 'run fast?', aux: 'Does', right: 'Does your brother run fast?', typ: 'do' },
+        { stem: 'they', tail: 'at home?', aux: 'Are', right: 'Are they at home?', typ: 'be' }
       ]);
       const others = ['Is', 'Are', 'Do', 'Does'].filter(x => x !== t.aux);
       const wrong = others[0];
@@ -538,7 +600,8 @@
   G.s2_progressive = {
     tag: 'present_prog', step: 2, kinds: ['mc', 'fix', 'ox', 'order'],
     build(kind, r) {
-      const s = pick(r, [['I', 'am'], ['He', 'is'], ['She', 'is'], ['They', 'are'], ['We', 'are'], ['The cat', 'is'], ['You', 'are']]);
+      const s = pick(r, [['I', 'am'], ['He', 'is'], ['She', 'is'], ['They', 'are'], ['We', 'are'], ['The cat', 'is'], ['You', 'are'], ['The dogs', 'are'], ['My mom', 'is'], ['The boys', 'are'], ['Dad', 'is'], ['It', 'is']]);
+      const tm = pick(r, ['now', 'right now', 'at the moment']);
       let v = pick(r, ING_VB);
       let obj = pick(r, v.objs);
       let guard = 0;
@@ -553,21 +616,21 @@
         const clipped = uniq.slice(0, 4);
         if (clipped.indexOf(right) < 0) clipped[clipped.length - 1] = right;
         return mc({
-          stem: `Look! ${s[0]} ___ ${obj} now.`,
+          stem: `Look! ${s[0]} ___ ${obj} ${tm}.`,
           ask: '지금 하고 있는 일을 나타내는 말을 고르세요.',
           choices: clipped, answer: clipped.indexOf(right),
-          audio: `${s[0]} ${s[1]} ${v.ing} ${obj} now`,
+          audio: `${s[0]} ${s[1]} ${v.ing} ${obj} ${tm}`,
           why: `지금 하고 있는 일은 「be동사 + 동사-ing」로 말해요. ${s[0]} → ${s[1]}, ${v.b} → ${v.ing}`
         });
       }
       if (kind === 'ox') {
         const good = r() < 0.5;
-        return ox(`${s[0]} ${good ? s[1] + ' ' + v.ing : s[1] + ' ' + v.b} ${obj} now.`, good,
+        return ox(`${s[0]} ${good ? s[1] + ' ' + v.ing : s[1] + ' ' + v.b} ${obj} ${tm}.`, good,
           `「지금 ~하는 중」은 be동사 + -ing 예요. ${v.b} → ${v.ing}`);
       }
       if (kind === 'order') {
-        return order([[s[0], 's'], [s[1], 'v'], [v.ing, 'v'], ...obj.split(' ').map(w => [w, 'x']), ['now', 'q']],
-          `${s[0]} ${s[1]} ${v.ing} ${obj} now. 순서예요.`);
+        return order([[s[0], 's'], [s[1], 'v'], [v.ing, 'v'], ...obj.split(' ').map(w => [w, 'x'])].concat(tm.split(' ').map(w => [w, 'q'])),
+          `${s[0]} ${s[1]} ${v.ing} ${obj} ${tm}. 순서예요.`);
       }
       const badBe = s[1] === 'is' ? 'are' : s[1] === 'are' ? 'is' : 'are';
       return fix([W(s[0]), W(badBe), W(v.ing), ...obj.split(' ').map(w => W(w))], 1, s[1], ['am', 'is', 'are'],
@@ -582,8 +645,8 @@
       const s = pick(r, [['I', 'was'], ['He', 'was'], ['She', 'was'], ['It', 'was'], ['You', 'were'], ['We', 'were'], ['They', 'were']]);
       const plural = s[0] === 'You' || s[0] === 'We' || s[0] === 'They';
       const rest = plural
-        ? pick(r, ['at home yesterday', 'happy last night', 'at the park', 'very tired', 'late for school'])
-        : pick(r, ['at home yesterday', 'happy last night', 'at the park', 'very tired', 'a baby then', 'hungry after school']);
+        ? pick(r, ['at home yesterday', 'happy last night', 'at the park', 'very tired', 'late for school', 'in the library', 'hungry after school', 'at the zoo last Sunday', 'very busy yesterday', 'at the beach'])
+        : pick(r, ['at home yesterday', 'happy last night', 'at the park', 'very tired', 'a baby then', 'hungry after school', 'at school this morning', 'sick yesterday', 'in the kitchen']);
       const wrong = s[1] === 'was' ? 'were' : 'was';
       if (kind === 'mc') {
         const ch = ['am', 'is', 'was', 'were'];
@@ -659,10 +722,10 @@
   G.s3_past_prog = {
     tag: 'past_prog', step: 3, kinds: ['mc', 'order', 'ox', 'fix'],
     build(kind, r) {
-      const s = pick(r, [['I', 'was'], ['He', 'was'], ['She', 'was'], ['They', 'were'], ['We', 'were']]);
+      const s = pick(r, [['I', 'was'], ['He', 'was'], ['She', 'was'], ['They', 'were'], ['We', 'were'], ['You', 'were'], ['The boys', 'were'], ['My dad', 'was'], ['The cat', 'was']]);
       const v = pick(r, ING_VB);
       const obj = pick(r, v.objs);
-      const time = pick(r, ['at 7 p.m.', 'then', 'last night', 'yesterday evening']);
+      const time = pick(r, ['at 7 p.m.', 'then', 'last night', 'yesterday evening', 'after school', 'this morning', 'at noon', 'last Sunday']);
       if (kind === 'mc') {
         const ch = ['am', 'was', 'were', 'are'];
         return mc({
@@ -692,10 +755,10 @@
     tag: 'future_will', step: 4, kinds: ['mc', 'order', 'fix', 'ox'],
     build(kind, r) {
       const s = pick(r, ['I', 'He', 'She', 'They', 'We', 'You']);
-      const acts = ['visit grandma', 'play soccer', 'eat lunch', 'clean the room', 'go to the park', 'make a cake', 'help you', 'read a book'];
+      const acts = ['visit grandma', 'play soccer', 'eat lunch', 'clean the room', 'go to the park', 'make a cake', 'help you', 'read a book', 'wash the dishes', 'ride a bike', 'watch a movie', 'study English', 'draw a picture', 'go to the zoo', 'meet my friends', 'cook dinner', 'play the piano', 'write a letter'];
       const act = s === 'You' ? pick(r, acts.filter(a => a !== 'help you')) : pick(r, acts);
       const actV = act.split(' ')[0];
-      const time = pick(r, ['tomorrow', 'next week', 'tonight', 'this weekend']);
+      const time = pick(r, ['tomorrow', 'next week', 'tonight', 'this weekend', 'next month', 'after school', 'tomorrow morning', 'this evening']);
       if (kind === 'mc') {
         const ch = ['will', 'am', 'did', 'do'];
         return mc({
@@ -727,7 +790,7 @@
     tag: 'going_to', step: 4, kinds: ['mc', 'ox', 'order', 'fix'],
     build(kind, r) {
       const s = pick(r, [['I', 'am'], ['He', 'is'], ['She', 'is'], ['They', 'are'], ['We', 'are']]);
-      const act = pick(r, ['visit grandma', 'swim in the pool', 'make a cake', 'play baseball', 'travel to Japan', 'clean the room']);
+      const act = pick(r, ['visit grandma', 'swim in the pool', 'make a cake', 'play baseball', 'travel to Japan', 'clean the room', 'wash the car', 'study math', 'watch a movie', 'go to the zoo', 'cook dinner', 'read a book', 'ride a bike', 'meet my friends']);
       if (kind === 'mc') {
         const ch = ['am', 'is', 'are', 'be'];
         return mc({
@@ -761,7 +824,15 @@
         { s: 'She', m: 'can', act: 'speak English', tail: '', ko: '그녀는 영어를 말할 수 있어' },
         { s: 'You', m: 'should', act: 'go to bed early', tail: '', ko: '일찍 자는 게 좋아' },
         { s: 'He', m: 'must', act: 'wear a helmet', tail: '', ko: '헬멧을 꼭 써야 해' },
-        { s: 'We', m: 'should', act: 'study every day', tail: '', ko: '매일 공부하는 게 좋아' }
+        { s: 'We', m: 'should', act: 'study every day', tail: '', ko: '매일 공부하는 게 좋아' },
+        { s: 'They', m: 'can', act: 'play the piano', tail: '', ko: '그들은 피아노를 칠 수 있어' },
+        { s: 'She', m: 'must', act: 'finish her homework', tail: '', ko: '그녀는 숙제를 꼭 끝내야 해' },
+        { s: 'You', m: 'should', act: 'drink water', tail: '', ko: '물을 마시는 게 좋아' },
+        { s: 'He', m: 'can', act: 'ride a bike', tail: '', ko: '그는 자전거를 탈 수 있어' },
+        { s: 'We', m: 'must not', act: 'run in the hall', tail: '', ko: '복도에서 뛰면 안 돼' },
+        { s: 'You', m: 'can', act: 'open the window', tail: '', ko: '창문을 열어도 돼' },
+        { s: 'I', m: 'must', act: 'help my mom', tail: '', ko: '나는 엄마를 꼭 도와야 해' },
+        { s: 'They', m: 'should', act: 'eat breakfast', tail: '', ko: '아침을 먹는 게 좋아' }
       ]);
       const actV = t.act.split(' ')[0];
       const badAct = p3(actV) + ' ' + t.act.split(' ').slice(1).join(' ');
@@ -791,12 +862,21 @@
         { b: 'tall', c: 'taller', s: 'the tallest' },
         { b: 'fast', c: 'faster', s: 'the fastest' },
         { b: 'strong', c: 'stronger', s: 'the strongest' },
-        { b: 'kind', c: 'kinder', s: 'the kindest' }
+        { b: 'kind', c: 'kinder', s: 'the kindest' },
+        { b: 'small', c: 'smaller', s: 'the smallest' },
+        { b: 'young', c: 'younger', s: 'the youngest' },
+        { b: 'old', c: 'older', s: 'the oldest' },
+        { b: 'smart', c: 'smarter', s: 'the smartest' }
       ];
       const THING = [
         { b: 'big', c: 'bigger', s: 'the biggest', n: 'box', kn: '상자' },
         { b: 'easy', c: 'easier', s: 'the easiest', n: 'question', kn: '문제' },
-        { b: 'beautiful', c: 'more beautiful', s: 'the most beautiful', n: 'picture', kn: '그림' }
+        { b: 'beautiful', c: 'more beautiful', s: 'the most beautiful', n: 'picture', kn: '그림' },
+        { b: 'long', c: 'longer', s: 'the longest', n: 'bridge', kn: '다리' },
+        { b: 'happy', c: 'happier', s: 'the happiest', n: 'story', kn: '이야기' },
+        { b: 'pretty', c: 'prettier', s: 'the prettiest', n: 'flower', kn: '꽃' },
+        { b: 'hot', c: 'hotter', s: 'the hottest', n: 'soup', kn: '수프' },
+        { b: 'interesting', c: 'more interesting', s: 'the most interesting', n: 'book', kn: '책' }
       ];
       const k1 = pick(r, KIDS), k2 = pick(r, KIDS.filter(x => x.n !== k1.n));
       const thing = r() < 0.5;
@@ -845,7 +925,17 @@
         { p: 'on', s: 'The book is', o: 'the desk', ko: '책이 책상 위에 있어요' },
         { p: 'under', s: 'The dog is', o: 'the table', ko: '강아지가 탁자 아래에 있어요' },
         { p: 'at', s: 'I get up', o: '7 o\'clock', ko: '나는 7시에 일어나요' },
-        { p: 'in', s: 'We swim', o: 'the pool', ko: '우리는 수영장 안에서 수영해요' }
+        { p: 'in', s: 'We swim', o: 'the pool', ko: '우리는 수영장 안에서 수영해요' },
+        { p: 'on', s: 'The cup is', o: 'the table', ko: '컵이 탁자 위에 있어요' },
+        { p: 'under', s: 'The cat is', o: 'the chair', ko: '고양이가 의자 아래에 있어요' },
+        { p: 'at', s: 'We eat lunch', o: 'noon', ko: '우리는 정오에 점심을 먹어요' },
+        { p: 'in', s: 'The pencils are', o: 'the bag', ko: '연필들이 가방 안에 있어요' },
+        { p: 'on', s: 'The picture is', o: 'the wall', ko: '그림이 벽 위에 붙어 있어요' },
+        { p: 'under', s: 'The ball is', o: 'the sofa', ko: '공이 소파 아래에 있어요' },
+        { p: 'at', s: 'He goes to bed', o: '9 o\'clock', ko: '그는 9시에 자요' },
+        { p: 'in', s: 'The fish are', o: 'the water', ko: '물고기들이 물 속에 있어요' },
+        { p: 'on', s: 'The cat is', o: 'the sofa', ko: '고양이가 소파 위에 있어요' },
+        { p: 'under', s: 'The shoes are', o: 'the bed', ko: '신발이 침대 아래에 있어요' }
       ]);
       const others = ['in', 'on', 'under', 'at'].filter(x => x !== t.p);
       const wrong = others[0];
@@ -876,11 +966,30 @@
     tag: 'conjunction', step: 5, kinds: ['mc', 'order', 'ox'],
     build(kind, r) {
       const t = pick(r, [
-        { a: 'I like apples', b: "I don't like bananas", c: 'but', bad: 'because', ko: '사과는 좋아하지만 바나나는 싫어요' },
+        { a: 'I like apples', b: "I don't like bananas", c: 'but', bad: 'so', ko: '사과는 좋아하지만 바나나는 싫어요' },
         { a: 'He was late', b: 'his bus was late', c: 'because', bad: 'so', ko: '그는 늦었어요, 버스가 늦었거든요' },
         { a: 'I was tired', b: 'I went to bed early', c: 'so', bad: 'because', ko: '피곤해서 일찍 잤어요' },
         { a: 'She can sing', b: 'she can dance', c: 'and', bad: 'but', ko: '그녀는 노래도 하고 춤도 춰요' },
-        { a: 'It was raining', b: 'we played outside', c: 'but', bad: 'because', ko: '비가 오고 있었지만 밖에서 놀았어요' }
+        { a: 'It was raining', b: 'we played outside', c: 'but', bad: 'because', ko: '비가 오고 있었지만 밖에서 놀았어요' },
+        { a: 'I like dogs', b: 'I like cats too', c: 'and', bad: 'but', ko: '개도 좋아하고 고양이도 좋아해요' },
+        { a: 'He is small', b: 'he is very strong', c: 'but', bad: 'so', ko: '그는 작지만 아주 힘이 세요' },
+        { a: 'We stayed home', b: 'it was raining', c: 'because', bad: 'so', ko: '비가 와서 집에 있었어요' },
+        { a: 'I was hungry', b: 'I ate a sandwich', c: 'so', bad: 'because', ko: '배고파서 샌드위치를 먹었어요' },
+        { a: 'She studied hard', b: 'she passed the test', c: 'so', bad: 'because', ko: '열심히 공부해서 시험에 통과했어요' },
+        { a: 'I can swim', b: 'I cannot swim very fast', c: 'but', bad: 'because', ko: '수영할 수 있지만 아주 빠르지는 않아요' },
+        { a: 'It is cold', b: 'I wear a coat', c: 'so', bad: 'because', ko: '추워서 코트를 입어요' },
+        { a: 'I like math', b: 'I like science', c: 'and', bad: 'but', ko: '수학도 좋아하고 과학도 좋아해요' },
+        { a: 'She was sick', b: 'she stayed home', c: 'so', bad: 'but', ko: '아파서 집에 있었어요' },
+        { a: 'He studied hard', b: 'he got a good grade', c: 'so', bad: 'because', ko: '열심히 공부해서 좋은 점수를 받았어요' },
+        { a: 'I wanted to play', b: 'it was raining', c: 'but', bad: 'so', ko: '놀고 싶었지만 비가 왔어요' },
+        { a: 'It was hot', b: 'we went swimming', c: 'so', bad: 'because', ko: '더워서 수영하러 갔어요' },
+        { a: 'She can dance', b: 'she cannot sing', c: 'but', bad: 'and', ko: '춤은 출 수 있지만 노래는 못해요' },
+        { a: 'I was late', b: 'the bus was late', c: 'because', bad: 'so', ko: '버스가 늦어서 나도 늦었어요' },
+        { a: 'He is young', b: 'he is very tall', c: 'but', bad: 'because', ko: '그는 어리지만 키가 아주 커요' },
+        { a: 'I have a dog', b: 'I have a cat', c: 'and', bad: 'but', ko: '개도 있고 고양이도 있어요' },
+        { a: 'We were tired', b: 'we went home', c: 'so', bad: 'because', ko: '피곤해서 집에 갔어요' },
+        { a: 'The bag is small', b: 'it is very heavy', c: 'but', bad: 'so', ko: '가방은 작지만 아주 무거워요' },
+        { a: 'She was hungry', b: 'she made a sandwich', c: 'so', bad: 'because', ko: '배고파서 샌드위치를 만들었어요' }
       ]);
       const wrong = t.bad;
       if (kind === 'mc') {
@@ -913,7 +1022,18 @@
         [['There', 's'], ['is', 'v'], ['a', 'x'], ['cat', 'x'], ['on', 'q'], ['the', 'x'], ['sofa', 'x']],
         [['My', 's'], ['dad', 's'], ['cooks', 'v'], ['dinner', 'x'], ['every', 'q'], ['day', 'q']],
         [['These', 's'], ['are', 'v'], ['my', 'x'], ['new', 'x'], ['shoes', 'x']],
-        [['Did', 'q'], ['you', 's'], ['clean', 'v'], ['your', 'x'], ['room', 'x']]
+        [['Did', 'q'], ['you', 's'], ['clean', 'v'], ['your', 'x'], ['room', 'x']],
+        [['My', 's'], ['mom', 's'], ['is', 'v'], ['washing', 'v'], ['the', 'x'], ['dishes', 'x']],
+        [['The', 's'], ['dogs', 's'], ['are', 'v'], ['running', 'v'], ['in', 'q'], ['the', 'x'], ['park', 'x']],
+        [['Can', 'q'], ['you', 's'], ['help', 'v'], ['me', 'x'], ['please', 'x']],
+        [['He', 's'], ['was', 'v'], ['at', 'q'], ['home', 'x'], ['yesterday', 'q']],
+        [['I', 's'], ['want', 'v'], ['to', 'x'], ['eat', 'v'], ['lunch', 'x']],
+        [['The', 's'], ['cat', 's'], ['is', 'v'], ['sleeping', 'v'], ['under', 'q'], ['the', 'x'], ['desk', 'x']],
+        [['We', 's'], ['are', 'v'], ['going', 'v'], ['to', 'x'], ['the', 'x'], ['zoo', 'x']],
+        [['She', 's'], ['can', 'q'], ['speak', 'v'], ['English', 'x'], ['very', 'q'], ['well', 'q']],
+        [['My', 's'], ['brother', 's'], ['likes', 'v'], ['to', 'x'], ['draw', 'v'], ['robots', 'x']],
+        [['There', 's'], ['are', 'v'], ['two', 'x'], ['birds', 'x'], ['in', 'q'], ['the', 'x'], ['tree', 'x']],
+        [['Do', 'q'], ['you', 's'], ['like', 'v'], ['ice', 'x'], ['cream', 'x']]
       ];
       const tpl = pick(r, TPL);
       if (kind === 'match') {
@@ -923,7 +1043,13 @@
           { l: 'I', r: 'like apples.' },
           { l: 'Tom and Amy', r: 'go to school.' },
           { l: 'My dad', r: 'cooks dinner.' },
-          { l: 'These shoes', r: 'are mine.' }
+          { l: 'These shoes', r: 'are mine.' },
+          { l: 'The baby', r: 'is crying.' },
+          { l: 'My friends', r: 'play soccer.' },
+          { l: 'He', r: 'reads comic books.' },
+          { l: 'We', r: 'walk to school.' },
+          { l: 'The dog', r: 'runs very fast.' },
+          { l: 'She', r: 'washes the dishes.' }
         ];
         const four = shuf(r, pool).slice(0, 4);
         return match(four, '주어에 맞는 서술어를 이어 보세요.');
@@ -936,14 +1062,24 @@
     tag: 'qna', step: 5, kinds: ['match', 'mc', 'ox'],
     build(kind, r) {
       const POOL = [
-        { l: 'What is your name?', r: 'My name is Arin.' },
+        { l: 'What is your name?', r: 'My name is Mina.' },
         { l: 'Where do you live?', r: 'I live in Dongtan.' },
         { l: 'How old are you?', r: 'I am nine years old.' },
         { l: 'Do you like math?', r: "No, I don't." },
         { l: 'Can you swim?', r: 'Yes, I can.' },
         { l: 'When do you get up?', r: 'At seven.' },
         { l: 'Why are you happy?', r: 'Because it is my birthday.' },
-        { l: 'Who is she?', r: 'She is my sister.' }
+        { l: 'Who is she?', r: 'She is my sister.' },
+        { l: 'What do you like?', r: 'I like pizza.' },
+        { l: 'Where is my bag?', r: 'It is under the desk.' },
+        { l: 'How are you?', r: "I'm fine, thank you." },
+        { l: 'What time is it?', r: 'It is seven o\'clock.' },
+        { l: 'Who is your teacher?', r: 'Mr. Kim is my teacher.' },
+        { l: 'How is the weather?', r: 'It is sunny.' },
+        { l: 'What is your favorite color?', r: 'My favorite color is blue.' },
+        { l: 'Do you have a pet?', r: 'Yes, I have a dog.' },
+        { l: 'Where are you going?', r: 'I am going to school.' },
+        { l: 'When is your birthday?', r: 'It is in June.' }
       ];
       if (kind === 'match') {
         const four = shuf(r, POOL).slice(0, 4);
@@ -997,7 +1133,7 @@
   const STEPS = [
     { n: 0, title: '출발선', who: '둘째 · 영어 첫걸음', emoji: '🐣', color: 'mint' },
     { n: 1, title: '초등 기초', who: 'am·is·are / this·that', emoji: '🌱', color: 'sky' },
-    { n: 2, title: '아린 약점 클리닉', who: 'do·does / 대명사 / ~ing', emoji: '🎯', color: 'coral' },
+    { n: 2, title: '초등 심화', who: 'do·does / 대명사 / ~ing', emoji: '🎯', color: 'coral' },
     { n: 3, title: '초등 중급', who: '과거형 did / was·were', emoji: '🌿', color: 'olive' },
     { n: 4, title: '초등 고급', who: 'will / 조동사 / 비교급', emoji: '🌳', color: 'plum' },
     { n: 5, title: '문장 완성', who: '전치사 / 접속사 / 어순', emoji: '🏅', color: 'sand' }
@@ -1089,18 +1225,26 @@
     return null;
   }
 
-  /* 시트 빌드: salt가 커지면 같은 학습지도 새 문제가 된다 */
-  function buildSheetItems(sheet, salt) {
+  /* 시트 빌드: salt가 커지면 같은 학습지도 새 문제가 된다.
+     count를 주면 그 수만큼 문항을 채운다(9/15/20문제). 9를 넘으면
+     학습지의 문제 틀을 돌려 가며 변형 문제를 이어 붙인다. */
+  function buildSheetItems(sheet, salt, count) {
+    const base = sheet.items || [];
+    const want = Math.max(1, count || base.length);
     const out = [];
     const seen = {};
-    (sheet.items || []).forEach(function (it) {
-      let q = null;
-      for (let k = 0; k < 6; k++) {
-        q = buildQ(it[0], it[1], it[2] + (salt || 0) * 7919 + k * 13);
-        if (q && !seen[qText(q)]) break;
+    for (let idx = 0; idx < want; idx++) {
+      const it = base[idx % base.length];
+      const round = Math.floor(idx / base.length);
+      let q = null, fresh = null;
+      for (let k = 0; k < 10; k++) {
+        q = buildQ(it[0], it[1], it[2] + (salt || 0) * 7919 + round * 977 + k * 13);
+        if (!q) continue;
+        if (!seen[qText(q)]) { fresh = q; break; }
       }
+      q = fresh || q;
       if (q) { seen[qText(q)] = 1; out.push(q); }
-    });
+    }
     return out;
   }
 

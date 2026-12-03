@@ -13,7 +13,7 @@
   /* ---------- 프로필 & 저장 ---------- */
   const PROFILES = {
     chick: { id: 'chick', name: '둘째', emoji: '🐣', label: '영어 첫걸음' },
-    arin: { id: 'arin', name: '아린', emoji: '✏️', label: '초등 문법' },
+    arin: { id: 'arin', name: '첫째', emoji: '✏️', label: '초등 문법' },
     guest: { id: 'guest', name: '게스트', emoji: '👤', label: '자유 연습' }
   };
   const CFG_KEY = 'gw.cfg.v1';
@@ -24,9 +24,49 @@
   }
   function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
-  let CFG = Object.assign({ theme: 'light', profile: 'arin', sound: true, autoTts: true, pin: '0623' }, loadJSON(CFG_KEY, {}));
+  let CFG = Object.assign({ theme: 'light', profile: 'arin', sound: true, autoTts: true, pin: '0623', qcount: 9 }, loadJSON(CFG_KEY, {}));
   if (!PROFILES[CFG.profile]) CFG.profile = 'arin';
   let P = null;
+
+  /* 학습지 문항 수 (9 / 15 / 20) */
+  const QCOUNTS = [9, 15, 20];
+  function qCount() { const n = Number(CFG.qcount); return QCOUNTS.indexOf(n) >= 0 ? n : 9; }
+
+  /* 약점 카드 아이콘 */
+  const TAG_EM = {
+    pronoun_basic: '🙋', a_an_s: '🍎', am_is_are_basic: '🧩',
+    be_negative: '🚫', be_question: '❓', this_that: '👉', pronoun_replace: '🔄',
+    do_does: '🔀', is_are: '⚖️', pronoun_answer: '👤', does_base_verb: '🧲', present_prog: '🏃',
+    past_be: '🕰️', past_did: '📜', irregular_past: '🌀', past_prog: '🎞️',
+    future_will: '🔮', going_to: '🗓️', modal: '🔑', comparative: '📏',
+    preposition: '📍', conjunction: '🔗', word_order: '🧱', qna: '💬'
+  };
+
+  /* ---------- 이름 마이그레이션 (아린 → 첫째) ----------
+     프로필 키(id)는 'arin' 그대로 두어 기존 진도·오답노트가 그대로 살아 있고,
+     저장된 표시 이름에 옛 이름이 남아 있으면 '첫째'로 바꿔 다시 저장한다. */
+  const NAME_FIX = { '아린': '첫째' };
+  const fixName = v => (NAME_FIX[v] || v);
+  (function migrateNames() {
+    let dirty = false;
+    if (typeof CFG.name === 'string' && NAME_FIX[CFG.name]) { CFG.name = NAME_FIX[CFG.name]; dirty = true; }
+    if (CFG.names && typeof CFG.names === 'object') {
+      Object.keys(CFG.names).forEach(k => {
+        if (NAME_FIX[CFG.names[k]]) { CFG.names[k] = NAME_FIX[CFG.names[k]]; dirty = true; }
+      });
+    }
+    if (dirty) saveCfg();
+    Object.keys(PROFILES).forEach(k => {
+      const raw = loadJSON(P_KEY + k, null);
+      if (!raw || typeof raw !== 'object') return;
+      if (typeof raw.name === 'string' && NAME_FIX[raw.name]) { raw.name = NAME_FIX[raw.name]; saveJSON(P_KEY + k, raw); }
+    });
+  })();
+  function profName(id) {
+    const p = PROFILES[id] || PROFILES.arin;
+    const custom = CFG.names && CFG.names[p.id];
+    return fixName(custom || p.name);
+  }
 
   function blankProfile() {
     return { xp: 0, stamps: 0, solved: 0, correct: 0, sheets: {}, replays: {}, tags: {}, notes: {}, day: { d: '', n: 0 }, streak: { d: '', n: 0 }, log: [] };
@@ -167,7 +207,7 @@
   function switchProfile(id) {
     if (!PROFILES[id]) return;
     CFG.profile = id; saveCfg(); loadProfile(); closeModal(); go('home');
-    toast(PROFILES[id].emoji + ' ' + PROFILES[id].name + ' 프로필로 바꿨어요');
+    toast(PROFILES[id].emoji + ' ' + profName(id) + ' 프로필로 바꿨어요');
   }
   function openProfilePicker() {
     openModal(
@@ -176,7 +216,7 @@
         const p = PROFILES[k], st = loadJSON(P_KEY + k, {}) || {};
         const done = Object.keys(st.sheets || {}).length;
         return '<button class="profbtn ' + (CFG.profile === k ? 'on' : '') + '" data-prof="' + k + '">' +
-          '<span class="em">' + p.emoji + '</span><span class="tx"><b>' + esc(p.name) + '</b><small>' + esc(p.label) + ' · 학습지 ' + done + '장 완료</small></span></button>';
+          '<span class="em">' + p.emoji + '</span><span class="tx"><b>' + esc(profName(k)) + '</b><small>' + esc(p.label) + ' · 학습지 ' + done + '장 완료</small></span></button>';
       }).join('') + '</div>' +
       '<div class="acts"><button class="btn ghost" data-close>닫기</button></div>'
     );
@@ -209,12 +249,6 @@
     const total = P.solved || 0;
     const rate = total ? Math.round(P.correct / total * 100) : 0;
     const weak = weakTags(false);
-    const RX = [
-      { tag: 'do_does', em: '🔀', t: 'do vs does' },
-      { tag: 'pronoun_answer', em: '👤', t: '대명사로 답하기' },
-      { tag: 'does_base_verb', em: '🧲', t: 'does 뒤 동사원형' },
-      { tag: 'present_prog', em: '🏃', t: '현재진행형' }
-    ];
     const stepCards = GW.STEPS.map(st => {
       const sheets = GW.SHEETS.filter(s => s.step === st.n);
       const done = sheets.filter(s => P.sheets[s.id]).length;
@@ -226,15 +260,28 @@
           const rec = P.sheets[s.id];
           return '<button class="sheetrow" data-sheet="' + s.id + '">' +
             '<span class="no">' + s.id.replace('-', ' ') + '</span>' +
-            '<span class="t"><b>' + esc(s.title) + '</b><small>' + esc(s.sub) + ' · ' + s.items.length + '문제</small></span>' +
+            '<span class="t"><b>' + esc(s.title) + '</b><small>' + esc(s.sub) + ' · ' + qCount() + '문제</small></span>' +
             '<span class="st ' + (rec ? 'done' : '') + '">' + (rec ? (rec.best >= 80 ? '⭕' : '✓') : '▶') + '</span>' +
             '</button>';
         }).join('') + '</div></div>';
     }).join('');
 
+    const weakCards = weak.slice(0, 8).map(w => {
+      const rec = w.rec || { w: 0, streak: 0 };
+      const pct = Math.min(100, Math.round((rec.streak || 0) / 3 * 100));
+      const left = Math.max(0, 3 - (rec.streak || 0));
+      return '<button class="rx-btn" data-rx="' + w.tag + '">' +
+        '<b>' + (TAG_EM[w.tag] || '🎯') + ' ' + esc(TAGKO(w.tag)) + '</b>' +
+        '<small>' + (rec.w || 0) + '번 틀림 · ' + (rec.streak ? rec.streak + '/3 · ' + left + '번 더' : '0/3 · 다시 시작') + '</small>' +
+        '<span class="bar"><i style="width:' + pct + '%"></i></span></button>';
+    }).join('');
+
+    const qSel = '<span class="qc">' + QCOUNTS.map(n =>
+      '<button class="' + (qCount() === n ? 'on' : '') + '" data-qc="' + n + '">' + n + '문제</button>').join('') + '</span>';
+
     $('#view-home').innerHTML =
       '<div class="paper hero">' +
-        '<h2>' + esc(p.name) + ', 오늘은 몇 장 풀어 볼까요?</h2>' +
+        '<h2>' + esc(profName(p.id)) + ', 오늘은 몇 장 풀어 볼까요?</h2>' +
         '<p class="sub">' + (p.id === 'chick' ? '그림을 보고, 소리를 듣고, 눌러서 풀 수 있어요.' : '틀린 규칙은 정복할 때까지 비슷한 문제로 다시 나와요.') +
           ((P.streak && P.streak.n >= 2) ? ' <span class="streak">🔥 ' + P.streak.n + '일 연속</span>' : '') + '</p>' +
         '<div class="row">' +
@@ -245,18 +292,16 @@
         '</div>' +
       '</div>' +
 
-      '<div class="sec-title"><span class="em">🎯</span> 오늘의 집중 처방 — ' + (p.id === 'arin' ? '아린 약점 4종' : '자주 틀리는 규칙 4종') + '</div>' +
+      '<div class="qcbar"><span class="qc-label">📝 학습지 한 장에</span>' + qSel + '</div>' +
+
+      '<div class="sec-title"><span class="em">🎯</span> 내 약점 자동 처방</div>' +
       '<div class="paper rx">' +
-        '<div class="rx-head"><div><h3>한 가지만 골라 9문제</h3><p>3번 연속 맞히면 그 규칙은 정복! (틀리면 0부터 다시)</p></div></div>' +
-        '<div class="rx-grid">' + RX.map(r => {
-          const rec = P.tags[r.tag] || { streak: 0, mastered: false };
-          const pct = Math.round((rec.streak || 0) / 3 * 100);
-          return '<button class="rx-btn ' + (rec.mastered ? 'done' : '') + '" data-rx="' + r.tag + '">' +
-            '<b>' + r.em + ' ' + esc(r.t) + '</b>' +
-            '<small>' + (rec.mastered ? '정복 완료' : rec.streak ? rec.streak + '/3 · ' + (3 - rec.streak) + '번 더' : '아직 시작 전') + '</small>' +
-            '<span class="bar"><i style="width:' + pct + '%"></i></span></button>';
-        }).join('') + '</div>' +
-        (weak.length ? '<button class="rx-full" id="clinicAll">🩺 내 약점만 모아서 클리닉 (' + weak.length + '개 규칙)</button>' : '') +
+        (weak.length
+          ? '<div class="rx-head"><div><h3>내가 틀린 규칙 ' + weak.length + '개</h3><p>학습지를 풀다 틀린 규칙이 여기에 자동으로 쌓여요. 카드를 누르면 그 규칙만 다시 풀어요.</p></div></div>' +
+            '<div class="rx-grid">' + weakCards + '</div>' +
+            (weak.length > 8 ? '<div class="rx-more">외 ' + (weak.length - 8) + '개 규칙은 🩺 오답노트에서 볼 수 있어요.</div>' : '') +
+            '<button class="rx-full" id="clinicAll">🔥 약점 집중 학습지 시작 (' + qCount() + '문제)</button>'
+          : '<div class="rx-head"><div><h3>🔎 아직 모인 약점이 없어요!</h3><p>아래 학습지를 풀면 틀린 규칙이 여기에 자동으로 모여요.</p></div></div>') +
       '</div>' +
 
       '<div class="sec-title"><span class="em">📚</span> 단계별 학습지</div>' +
@@ -265,13 +310,16 @@
 
     $$('#view-home [data-sheet]').forEach(b => b.addEventListener('click', () => startSheet(b.dataset.sheet)));
     $$('#view-home [data-rx]').forEach(b => b.addEventListener('click', () => startClinic(b.dataset.rx)));
+    $$('#view-home [data-qc]').forEach(b => b.addEventListener('click', () => {
+      CFG.qcount = Number(b.dataset.qc); saveCfg(); renderHome();
+    }));
     const ca = $('#clinicAll'); if (ca) ca.addEventListener('click', () => startClinic(null));
     updateChrome();
   }
 
   function updateChrome() {
     const p = PROFILES[CFG.profile];
-    $('#profileChip').innerHTML = p.emoji + ' ' + esc(p.name);
+    $('#profileChip').innerHTML = p.emoji + ' ' + esc(profName(p.id));
     $('#xpChip').textContent = (P.xp || 0) + ' XP';
     $('#themeBtn').textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? '☀️' : '🌙';
   }
@@ -279,12 +327,13 @@
   /* ---------- 학습지 엔진 ---------- */
   let run = null;
 
-  function startSheet(sheetId) {
+  function startSheet(sheetId, count) {
     const sheet = GW.SHEETS.filter(s => s.id === sheetId)[0];
     if (!sheet) return;
+    const n = QCOUNTS.indexOf(Number(count)) >= 0 ? Number(count) : qCount();
     const salt = (P.replays[sheetId] || 0) + 1;
     P.replays[sheetId] = salt; saveP();
-    let items = GW.buildSheetItems(sheet, salt);
+    let items = GW.buildSheetItems(sheet, salt, n);
     run = {
       id: sheet.id, title: sheet.title, sub: sheet.sub, step: sheet.step,
       items: items, i: 0, res: [], mode: 'sheet', tags: {}, twinCount: 0, startTs: Date.now(), salt: salt
@@ -309,7 +358,8 @@
     r.items = front.concat(r.items);
   }
 
-  function startClinic(tag) {
+  function startClinic(tag, count) {
+    const total = QCOUNTS.indexOf(Number(count)) >= 0 ? Number(count) : qCount();
     const items = [];
     const PAT = [0, 1, 2, 3, 1, 3, 0, 2, 1];
     if (tag) {
@@ -318,8 +368,8 @@
       const gk = TAG_GEN[tag];
       if (!gk) { toast('이 규칙은 아직 문제가 없어요'); return; }
       const gen = GW.G[gk];
-      for (let i = 0; i < 9; i++) {
-        const kind = gen.kinds[PAT[i] % gen.kinds.length];
+      for (let i = 0; i < total; i++) {
+        const kind = gen.kinds[PAT[i % PAT.length] % gen.kinds.length];
         const q = GW.buildQ(gk, kind, (GW.hash(tag + '|clinic|' + i + '|' + Date.now()) % 900000) + 11);
         if (q) items.push(q);
       }
@@ -329,7 +379,7 @@
       if (!weak.length) { toast('지금은 약점이 없어요. 학습지를 풀어 보세요!'); return; }
       weak.forEach(w => { if (!w.rec.mastered) w.rec.repair = true; });
       let k = 0;
-      while (items.length < 9 && k < 20) {
+      while (items.length < total && k < total * 6) {
         const w = weak[k % weak.length];
         const gk = TAG_GEN[w.tag];
         if (gk) {
@@ -340,7 +390,6 @@
         }
         k++;
       }
-      items.sort(() => 0); // keep generation order; kinds already mixed
       run = { id: 'CLINIC-ALL', title: '내 약점 모아 클리닉', sub: '틀린 규칙만 골라 다시 풀어요', step: 2, items: items, i: 0, res: [], mode: 'clinic', tags: {}, twinCount: 0, startTs: Date.now() };
     }
     if (!items.length) { toast('문제를 만들지 못했어요'); return; }
@@ -366,7 +415,7 @@
         '<div class="paper">' +
           '<div class="sheet-head">' +
             '<div class="sheet-meta"><button class="iconbtn" id="backBtn" aria-label="그만하기" style="width:28px;height:28px;font-size:13px">←</button>' +
-            '<span>' + esc(run.id.replace('-', ' ')) + '</span><span>·</span><span>Step ' + run.step + '</span></div>' +
+            '<span>' + esc(run.id.replace('-', ' ')) + '</span><span>·</span><span>Step ' + run.step + '</span><span>·</span><span>' + total + '문제</span></div>' +
             '<h2>' + esc(run.title) + '</h2>' +
             '<p class="sub">' + esc(run.sub || '') + '</p>' +
             '<div class="namebar"><span>이름</span><span class="line"></span><span>' + today() + '</span></div>' +
@@ -679,8 +728,10 @@
   /* 한글 발음 표기 (Step 0 힌트용) */
   const PRON = {
     dad: '대드', mom: '맘', tom: '톰', mina: '미나', amy: '에이미', ben: '벤', jinu: '지누', sujin: '수진', ella: '엘라', sam: '샘',
+    yuna: '유나', minho: '민호', jisoo: '지수', nara: '나라', leo: '레오', hana: '하나', doyun: '도윤', sora: '소라', kevin: '케빈', anna: '안나', chris: '크리스', bomi: '보미', jun: '준', lily: '릴리',
     apple: '애플', apples: '애플스', egg: '에그', eggs: '에그스', book: '북', books: '북스', banana: '버내너', orange: '오린지',
-    cat: '캣', dog: '독', umbrella: '엄브렐라', ant: '앤트', pencil: '펜슬', pencils: '펜슬스', bag: '백', ball: '볼', shoes: '슈즈'
+    cat: '캣', dog: '독', umbrella: '엄브렐라', ant: '앤트', pencil: '펜슬', pencils: '펜슬스', bag: '백', ball: '볼', shoes: '슈즈',
+    igloo: '이글루', elephant: '엘리펀트', insect: '인섹트', ostrich: '오스트리치', apron: '에이프런', cup: '컵', desk: '데스크', hat: '핫', kite: '카이트', robot: '로봇', sticker: '스티커', toy: '토이'
   };
   function pronOf(text) {
     const out = [];
@@ -905,7 +956,7 @@
       '<div class="sec-title"><span class="em">📌</span> 정복 중인 규칙</div>' +
       '<div class="paper">' + (active.length ? active.map(w => card(w, false)).join('') :
         '<div class="empty"><span class="em">🌱</span><b>아직 정복 중인 규칙이 없어요.</b><br>학습지를 풀다 틀리면 여기에 자동으로 쌓여요.</div>') + '</div>' +
-      (active.length ? '<div style="margin-top:10px"><button class="btn" id="mixClinic">🩺 약점 전체 클리닉 시작 (' + Math.min(9, active.length * 2) + '문제)</button></div>' : '') +
+      (active.length ? '<div style="margin-top:10px"><button class="btn" id="mixClinic">🔥 약점 집중 학습지 시작 (' + qCount() + '문제)</button></div>' : '') +
       '<div class="sec-title"><span class="em">🎓</span> 정복한 규칙</div>' +
       '<div class="paper">' + (done.length ? done.map(w => card(w, true)).join('') :
         '<div class="empty"><span class="em">🏅</span><b>아직 없어요.</b><br>3번 연속 맞히면 여기로 졸업해요.</div>') + '</div>' +
@@ -920,7 +971,7 @@
     $('#view-manage').innerHTML =
       '<div class="sec-title"><span class="em">⚙️</span> 관리 · 보호자</div>' +
       '<div class="paper mng">' +
-        '<button class="mrow" id="mProf"><span class="ic">👥</span><span class="tx"><b>프로필 바꾸기</b><small>지금 ' + PROFILES[CFG.profile].emoji + ' ' + esc(PROFILES[CFG.profile].name) + '</small></span><span class="ar">›</span></button>' +
+        '<button class="mrow" id="mProf"><span class="ic">👥</span><span class="tx"><b>프로필 바꾸기</b><small>지금 ' + PROFILES[CFG.profile].emoji + ' ' + esc(profName(CFG.profile)) + '</small></span><span class="ar">›</span></button>' +
         '<button class="mrow" id="mSound"><span class="ic">🔊</span><span class="tx"><b>소리 · 영어 읽어주기</b><small>' + (CFG.sound ? '켜짐' : '꺼짐') + '</small></span><span class="ar">' + (CFG.sound ? 'ON' : 'OFF') + '</span></button>' +
         '<button class="mrow" id="mAuto"><span class="ic">🐣</span><span class="tx"><b>Step 0 자동 읽기</b><small>' + (CFG.autoTts ? '문제가 뜨면 자동으로 읽어요' : '직접 🔊를 눌러야 읽어요') + '</small></span><span class="ar">' + (CFG.autoTts ? 'ON' : 'OFF') + '</span></button>' +
         '<button class="mrow" id="mTheme"><span class="ic">🎨</span><span class="tx"><b>라이트 / 다크</b><small>지금 ' + (CFG.theme === 'dark' ? '다크' : '라이트') + '</small></span><span class="ar">' + (CFG.theme === 'dark' ? '🌙' : '☀️') + '</span></button>' +
