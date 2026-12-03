@@ -235,7 +235,8 @@
     $('#view-home').innerHTML =
       '<div class="paper hero">' +
         '<h2>' + esc(p.name) + ', 오늘은 몇 장 풀어 볼까요?</h2>' +
-        '<p class="sub">' + (p.id === 'chick' ? '그림을 보고, 소리를 듣고, 눌러서 풀 수 있어요.' : '틀린 규칙은 정복할 때까지 비슷한 문제로 다시 나와요.') + '</p>' +
+        '<p class="sub">' + (p.id === 'chick' ? '그림을 보고, 소리를 듣고, 눌러서 풀 수 있어요.' : '틀린 규칙은 정복할 때까지 비슷한 문제로 다시 나와요.') +
+          ((P.streak && P.streak.n >= 2) ? ' <span class="streak">🔥 ' + P.streak.n + '일 연속</span>' : '') + '</p>' +
         '<div class="row">' +
           '<div class="stat"><b>' + dueToday() + '</b><span>오늘 푼 문제</span></div>' +
           '<div class="stat"><b>' + rate + '<small style="font-size:12px">%</small></b><span>정답률</span></div>' +
