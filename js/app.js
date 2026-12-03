@@ -302,6 +302,14 @@
         meta.lastPullAt = Date.now();
         saveJSON(CLOUD_META, meta);
         if (remoteDoc && cloudSig(remoteDoc.profiles) === cloudSig(merged.profiles)) return 'same';
+        /* 클라우드에 아직 행이 없고 이 기기에도 올릴 진도가 없으면 빈 행을 만들지 않는다
+           (초기화 resetAt 은 '올릴 것'으로 본다 — 다른 기기에 알려야 함) */
+        const hasContent = Object.keys(merged.profiles).some(id => {
+          const p = merged.profiles[id] || {};
+          return (Number(p.xp) || 0) + (Number(p.solved) || 0) + (Number(p.stamps) || 0) + (Number(p.resetAt) || 0) +
+            (Array.isArray(p.wrongTags) ? p.wrongTags.length : 0) + (Array.isArray(p.completedSheets) ? p.completedSheets.length : 0) > 0;
+        });
+        if (!remoteDoc && !hasContent) return 'empty';
         return fetch(CLOUD.url + '/rest/v1/' + CLOUD.table + '?on_conflict=code', {
           method: 'POST',
           headers: Object.assign(cloudHeaders(), { Prefer: 'resolution=merge-duplicates,return=minimal' }),
