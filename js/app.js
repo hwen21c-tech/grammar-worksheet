@@ -306,7 +306,8 @@
           method: 'POST',
           headers: Object.assign(cloudHeaders(), { Prefer: 'resolution=merge-duplicates,return=minimal' }),
           body: JSON.stringify([{ code: CLOUD.code, data: merged, updated_at: new Date().toISOString() }]),
-          cache: 'no-store'
+          cache: 'no-store',
+          keepalive: true
         }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); const m = cloudMeta(); m.lastPushAt = Date.now(); saveJSON(CLOUD_META, m); return 'pushed'; });
       })
       .then(res => {
@@ -1399,13 +1400,18 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
     }
-    /* ☁️ 가족 클라우드 — 시작할 때 한 번 받아 합치고, 다시 화면에 띄울 때 가볍게 확인 */
+    /* ☁️ 가족 클라우드 — 시작할 때 한 번 받아 합치고, 다시 화면에 띄울 때·탭을 닫을 때 한 번 더 맞춘다 */
     setTimeout(() => cloudSync({ quiet: false }), 400);
     let lastVis = 0;
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden || !run) return;
+      if (document.hidden) return;
       if (Date.now() - lastVis < 60000) return;
       lastVis = Date.now();
+      cloudSync({ quiet: true });
+    });
+    window.addEventListener('pagehide', () => {
+      if (!cloudTimer) return;
+      clearTimeout(cloudTimer); cloudTimer = null;
       cloudSync({ quiet: true });
     });
     window.addEventListener('online', () => cloudSync({ quiet: true }));
