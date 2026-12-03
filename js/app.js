@@ -738,7 +738,8 @@
       }
     } else {
       rec.w++; rec.streak = 0; rec.mastered = false; rec.repair = true;
-      P.notes[q.tag] = { tag: q.tag, text: GW.qText(q), kind: q.kind, g: q.g, at: Date.now(), tries: ((P.notes[q.tag] || {}).tries || 0) + 1 };
+      const seed = Number(String(q.qid).split('|')[2]) || 0;
+      P.notes[q.tag] = { tag: q.tag, text: GW.qText(q), kind: q.kind, g: q.g, seed: seed, at: Date.now(), tries: ((P.notes[q.tag] || {}).tries || 0) + 1 };
     }
     run.res[run.i] = { qid: q.qid, ok: ok, tag: q.tag };
     saveP();
@@ -861,7 +862,7 @@
   /* 오답노트 미리보기 문장 */
   function previewOf(note) {
     try {
-      const q = GW.buildQ(note.g, note.kind, (GW.hash(note.text) % 900000) + 5);
+      const q = GW.buildQ(note.g, note.kind, note.seed != null ? note.seed : (GW.hash(note.text) % 900000) + 5);
       if (q) {
         if (q.kind === 'match') return q.pairs.map(p => p.l + ' → ' + p.r).join('   ·   ');
         if (q.kind === 'order') return q.tokens.map(t => t.t).join(' ');
@@ -874,9 +875,10 @@
 
   /* ---------- 오답노트 ---------- */
   function renderNotes() {
-    const weak = weakTags(true);
-    const active = weak.filter(w => !w.rec.mastered);
-    const done = weak.filter(w => w.rec.mastered);
+    const allTags = Object.keys(P.tags).map(t => ({ tag: t, rec: P.tags[t] }));
+    const active = allTags.filter(w => w.rec.repair && !w.rec.mastered)
+      .sort((a, b) => (b.rec.streak - a.rec.streak) || (b.rec.last - a.rec.last));
+    const done = allTags.filter(w => w.rec.mastered).sort((a, b) => b.rec.last - a.rec.last);
     const header = '<div class="paper note-head"><h2>🩺 오답노트 · 약점 클리닉</h2>' +
       '<p>틀린 규칙은 <b>3번 연속</b> 맞힐 때까지 비슷한 문제로 다시 나와요. 틀리면 연속은 0으로 돌아가요.</p>' +
       '<div class="row" style="display:flex;gap:8px;margin-top:12px">' +
@@ -1056,7 +1058,7 @@
     if (!tags.length) { toast('인쇄할 오답이 없어요'); return; }
     const items = tags.map(t => {
       const n = P.notes[t];
-      const q = GW.buildQ(n.g, n.kind, (GW.hash(n.text) % 900000) + 3) || null;
+      const q = GW.buildQ(n.g, n.kind, n.seed != null ? n.seed : (GW.hash(n.text) % 900000) + 3) || null;
       return q || null;
     }).filter(Boolean);
     if (!items.length) { toast('인쇄할 오답이 없어요'); return; }
