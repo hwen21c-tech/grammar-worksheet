@@ -360,7 +360,14 @@
         { s: 'we', be: 'Are', rest: 'good friends', ko: '우리는 좋은 친구야?' },
         { s: 'she', be: 'Is', rest: 'happy', ko: '그녀는 행복해?' },
         { s: 'they', be: 'Are', rest: 'hungry', ko: '그들은 배고파?' },
-        { s: 'he', be: 'Is', rest: 'at school', ko: '그는 학교에 있어?' }
+        { s: 'he', be: 'Is', rest: 'at school', ko: '그는 학교에 있어?' },
+        { s: 'she', be: 'Is', rest: 'a good student', ko: '그녀는 좋은 학생이야?' },
+        { s: 'they', be: 'Are', rest: 'brothers', ko: '그들은 형제야?' },
+        { s: 'it', be: 'Is', rest: 'your bag', ko: '그건 네 가방이야?' },
+        { s: 'he', be: 'Is', rest: 'ready', ko: '그는 준비됐어?' },
+        { s: 'it', be: 'Is', rest: 'in the box', ko: '그건 상자 안에 있어?' },
+        { s: 'you', be: 'Are', rest: 'a student', ko: '너는 학생이야?' },
+        { s: 'they', be: 'Are', rest: 'ready', ko: '그들은 준비됐어?' }
       ]);
       const wrong = t.be === 'Is' ? 'Are' : 'Is';
       if (kind === 'order') {
@@ -503,7 +510,16 @@
         { stem: 'the dogs', tail: 'in the park?', aux: 'Are', right: 'Are the dogs in the park?', typ: 'be' },
         { stem: 'Amy', tail: 'at school?', aux: 'Is', right: 'Is Amy at school?', typ: 'be' },
         { stem: 'your brother', tail: 'run fast?', aux: 'Does', right: 'Does your brother run fast?', typ: 'do' },
-        { stem: 'they', tail: 'at home?', aux: 'Are', right: 'Are they at home?', typ: 'be' }
+        { stem: 'they', tail: 'at home?', aux: 'Are', right: 'Are they at home?', typ: 'be' },
+        { stem: 'your sister', tail: 'a student?', aux: 'Is', right: 'Is your sister a student?', typ: 'be' },
+        { stem: 'the baby', tail: 'sleeping?', aux: 'Is', right: 'Is the baby sleeping?', typ: 'be' },
+        { stem: 'your parents', tail: 'at home?', aux: 'Are', right: 'Are your parents at home?', typ: 'be' },
+        { stem: 'Nara', tail: 'have a pet?', aux: 'Does', right: 'Does Nara have a pet?', typ: 'do' },
+        { stem: 'the boys', tail: 'play baseball?', aux: 'Do', right: 'Do the boys play baseball?', typ: 'do' },
+        { stem: 'your dog', tail: 'hungry?', aux: 'Is', right: 'Is your dog hungry?', typ: 'be' },
+        { stem: 'Bomi', tail: 'like grapes?', aux: 'Does', right: 'Does Bomi like grapes?', typ: 'do' },
+        { stem: 'you', tail: 'have a sister?', aux: 'Do', right: 'Do you have a sister?', typ: 'do' },
+        { stem: 'the girls', tail: 'sing well?', aux: 'Do', right: 'Do the girls sing well?', typ: 'do' }
       ]);
       const others = ['Is', 'Are', 'Do', 'Does'].filter(x => x !== t.aux);
       const wrong = others[0];
@@ -832,7 +848,15 @@
         { s: 'We', m: 'must not', act: 'run in the hall', tail: '', ko: '복도에서 뛰면 안 돼' },
         { s: 'You', m: 'can', act: 'open the window', tail: '', ko: '창문을 열어도 돼' },
         { s: 'I', m: 'must', act: 'help my mom', tail: '', ko: '나는 엄마를 꼭 도와야 해' },
-        { s: 'They', m: 'should', act: 'eat breakfast', tail: '', ko: '아침을 먹는 게 좋아' }
+        { s: 'They', m: 'should', act: 'eat breakfast', tail: '', ko: '아침을 먹는 게 좋아' },
+        { s: 'She', m: 'should', act: 'drink more water', tail: '', ko: '물을 더 마시는 게 좋아' },
+        { s: 'They', m: 'must', act: 'wear seat belts', tail: '', ko: '안전벨트를 꼭 매야 해' },
+        { s: 'I', m: 'can', act: 'cook noodles', tail: '', ko: '나는 라면을 끓일 수 있어' },
+        { s: 'You', m: 'must', act: 'wash your hands', tail: '', ko: '손을 꼭 씻어야 해' },
+        { s: 'We', m: 'can', act: 'go to the park', tail: '', ko: '우리는 공원에 갈 수 있어' },
+        { s: 'She', m: 'must not', act: 'touch the stove', tail: '', ko: '난로를 만지면 안 돼' },
+        { s: 'He', m: 'should', act: 'say sorry', tail: '', ko: '사과하는 게 좋아' },
+        { s: 'They', m: 'can', act: 'speak Korean', tail: '', ko: '그들은 한국어를 할 수 있어' }
       ]);
       const actV = t.act.split(' ')[0];
       const badAct = p3(actV) + ' ' + t.act.split(' ').slice(1).join(' ');
@@ -935,7 +959,16 @@
         { p: 'at', s: 'He goes to bed', o: '9 o\'clock', ko: '그는 9시에 자요' },
         { p: 'in', s: 'The fish are', o: 'the water', ko: '물고기들이 물 속에 있어요' },
         { p: 'on', s: 'The cat is', o: 'the sofa', ko: '고양이가 소파 위에 있어요' },
-        { p: 'under', s: 'The shoes are', o: 'the bed', ko: '신발이 침대 아래에 있어요' }
+        { p: 'under', s: 'The shoes are', o: 'the bed', ko: '신발이 침대 아래에 있어요' },
+        { p: 'in', s: 'The milk is', o: 'the fridge', ko: '우유가 냉장고 안에 있어요' },
+        { p: 'on', s: 'The clock is', o: 'the wall', ko: '시계가 벽에 걸려 있어요' },
+        { p: 'under', s: 'The dog is', o: 'the sofa', ko: '강아지가 소파 아래에 있어요' },
+        { p: 'at', s: 'The class starts', o: '9 o\'clock', ko: '수업은 9시에 시작해요' },
+        { p: 'in', s: 'The toys are', o: 'the box', ko: '장난감이 상자 안에 있어요' },
+        { p: 'on', s: 'The apple is', o: 'the plate', ko: '사과가 접시 위에 있어요' },
+        { p: 'under', s: 'The pencil is', o: 'the book', ko: '연필이 책 아래에 있어요' },
+        { p: 'at', s: 'We have lunch', o: 'school', ko: '우리는 학교에서 점심을 먹어요' },
+        { p: 'in', s: 'My mom is', o: 'the kitchen', ko: '엄마가 부엌에 있어요' }
       ]);
       const others = ['in', 'on', 'under', 'at'].filter(x => x !== t.p);
       const wrong = others[0];
