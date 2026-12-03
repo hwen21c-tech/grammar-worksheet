@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>영어 문법 학습지 · Grammar Worksheet</title>
+<meta name="description" content="초등·유아 단계별 영어 문법 학습지 — 종이 학습지처럼 풀고, 틀린 규칙은 완전히 정복할 때까지 다시 나옵니다.">
+<meta name="theme-color" content="#fffdf7">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;800;900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="topbar no-print">
+  <div class="topbar-in">
+    <button class="brand" id="brandBtn" aria-label="홈으로">
+      <span class="mark">📝</span>
+      <span>
+        <h1>영어 문법 학습지</h1>
+        <small>Grammar Worksheet</small>
+      </span>
+    </button>
+    <span class="grow"></span>
+    <button class="chip" id="profileChip" aria-label="프로필 바꾸기"></button>
+    <span class="chip xp" id="xpChip">0 XP</span>
+    <button class="iconbtn" id="themeBtn" aria-label="라이트/다크 전환">🌙</button>
+  </div>
+</header>
+
+<div class="legend no-print">
+  <div class="legend-in">
+    <span>🎨 문법 색깔 약속</span>
+    <span class="lb s"><span class="dot"></span>주어</span>
+    <span class="lb v"><span class="dot"></span>동사</span>
+    <span class="lb q"><span class="dot"></span>의문사 · do/does · 힌트</span>
+  </div>
+</div>
+
+<main>
+  <section class="view on" id="view-home"></section>
+  <section class="view" id="view-sheet"></section>
+  <section class="view" id="view-notes"></section>
+  <section class="view" id="view-manage"></section>
+</main>
+
+<div class="bottombar no-print" id="bottombar"><div class="in" id="bottombarIn"></div></div>
+<div class="scrim no-print" id="scrim"><div class="modal" id="modal"></div></div>
+<div class="toasts" id="toasts"></div>
+<div id="printArea"></div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
