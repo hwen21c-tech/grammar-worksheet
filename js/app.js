@@ -69,7 +69,7 @@
   }
 
   function blankProfile() {
-    return { xp: 0, stamps: 0, solved: 0, correct: 0, sheets: {}, replays: {}, tags: {}, notes: {}, day: { d: '', n: 0 }, streak: { d: '', n: 0 }, log: [] };
+    return { xp: 0, stamps: 0, solved: 0, correct: 0, sheets: {}, replays: {}, tags: {}, notes: {}, day: { d: '', n: 0 }, streak: { d: '', n: 0 }, log: [], updatedAt: 0, resetAt: 0 };
   }
   function loadProfile() {
     P = Object.assign(blankProfile(), loadJSON(P_KEY + CFG.profile, {}));
@@ -77,8 +77,268 @@
     if (!P.day) P.day = { d: '', n: 0 };
     if (!P.streak) P.streak = { d: '', n: 0 };
   }
-  function saveP() { saveJSON(P_KEY + CFG.profile, P); }
+  function saveP() { P.updatedAt = Date.now(); saveJSON(P_KEY + CFG.profile, P); cloudTouch(); }
   function saveCfg() { saveJSON(CFG_KEY, CFG); }
+
+  /* ============================================================
+     ☁️ 가족 클라우드 동기화 — row `grammar_0623`
+     ─ 폭스 컴퍼니 게임·학습앱팀과 같은 Supabase(family_sync)를 쓰되,
+       포켓몬 `0623` 과 섞이지 않도록 이 앱은 별도 row(grammar_0623)에만 쓴다.
+     ─ 올리는 것: 첫째·둘째·게스트의 XP·풀이 수·정답 수·도장·연속 학습일·
+       약점 태그(오답 횟수·연속 정답·정복)·완료 학습지·갱신 시각.
+     ─ 시작할 때 클라우드를 읽어 이 기기 기록과 합치고(진도는 잃지 않는 쪽),
+       풀이 완료·오답·정복 때 1.2초 디바운스로 올린다.
+     ─ 인터넷이 없거나 서버가 죽어도 조용히 무시한다 — 이 기기(localStorage)만으로 정상 동작.
+     ============================================================ */
+  const CLOUD = {
+    url: 'https://hiruybkapzuhjrzjoyik.supabase.co',
+    key: 'sb_publishable_e5JJbvCPDhY91uXaUEVNVA_8Byv_gI8',
+    table: 'family_sync',
+    code: 'grammar_0623'
+  };
+  const CLOUD_META = 'gw.cloud.v1';
+  let CL = { state: 'idle', at: 0 };
+  let cloudTimer = null, cloudBusy = false, cloudQueued = false;
+
+  function cloudMeta() { return loadJSON(CLOUD_META, {}) || {}; }
+  function cloudSet(state) {
+    CL = { state: state, at: Date.now() };
+    const m = cloudMeta(); m.state = state; m.at = CL.at; saveJSON(CLOUD_META, m);
+    cloudPaint();
+  }
+  function cloudHHMM(t) {
+    const d = new Date(Number(t) || Date.now());
+    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+  function cloudStatusText() {
+    if (CL.state === 'offline') return '오프라인 — 이 기기에만 저장 중';
+    if (CL.state === 'error') return '클라우드 연결 안 됨 — 이 기기에 저장 중';
+    if (CL.state === 'syncing') return '가족 클라우드와 맞추는 중…';
+    if (CL.state === 'ok' && CL.at) return '가족 클라우드(0623) · ' + cloudHHMM(CL.at) + ' 동기화';
+    return '가족 클라우드(0623)에 자동 저장';
+  }
+  function cloudPaint() {
+    const row = document.getElementById('mCloud');
+    if (row) { const sm = row.querySelector('small'); if (sm) sm.textContent = cloudStatusText(); }
+  }
+  function cloudDevice() {
+    try {
+      const u = navigator.userAgent || '';
+      if (/iPad|Tablet/i.test(u)) return 'tablet';
+      if (/Mobile|Android|iPhone/i.test(u)) return 'phone';
+      return 'pc';
+    } catch (e) { return 'device'; }
+  }
+
+  /* 이 기기의 한 프로필 → 클라우드 모양 */
+  function cloudProfileOf(id, p) {
+    p = p || blankProfile();
+    const tags = [];
+    Object.keys(p.tags || {}).forEach(t => {
+      const r = p.tags[t] || {};
+      const w = Number(r.w) || 0, sn = Number(r.streak) || 0;
+      if (!w && !sn && !r.mastered) return;
+      tags.push({ tag: t, ko: TAGKO(t), w: w, streak: sn, mastered: !!r.mastered, repair: !!r.repair, last: Number(r.last) || 0 });
+    });
+    const sheets = Object.keys(p.sheets || {}).map(sid => {
+      const x = p.sheets[sid] || {};
+      return { id: sid, best: Number(x.best) || 0, n: Number(x.n) || 0, at: Number(x.at) || 0 };
+    });
+    const st = p.streak || {};
+    return {
+      id: id, name: profName(id),
+      xp: Number(p.xp) || 0, solved: Number(p.solved) || 0, correct: Number(p.correct) || 0, stamps: Number(p.stamps) || 0,
+      streak: { d: String(st.d || ''), n: Number(st.n) || 0 },
+      wrongTags: tags, completedSheets: sheets,
+      updatedAt: Number(p.updatedAt) || 0, resetAt: Number(p.resetAt) || 0
+    };
+  }
+
+  /* 태그 하나 합치기 — 오답 횟수는 최댓값(잃지 않음), 정복 여부·연속 정답은 '더 최근에 푼 쪽'을 따른다.
+     (다른 기기에서 정복했어도 이 기기에서 방금 또 틀렸으면 다시 약점이다) */
+  function cloudMergeTag(cur, t) {
+    const cw = Number(cur.w) || 0, tw = Number(t.w) || 0;
+    const cl = Number(cur.last) || 0, tl = Number(t.last) || 0;
+    const from = tl > cl ? t : cur;
+    const mastered = !!from.mastered;
+    const out = Object.assign({}, cur, {
+      w: Math.max(cw, tw),
+      streak: Number(from.streak) || 0,
+      mastered: mastered,
+      repair: mastered ? false : !!from.repair,
+      last: Math.max(cl, tl)
+    });
+    return out;
+  }
+
+  /* 두 기록 합치기 — 진도는 절대 줄이지 않는다(최댓값). 초기화(resetAt)는 그쪽이 이긴다. */
+  function cloudMergeProf(a, b) {
+    if (!a) return b || null;
+    if (!b) return a;
+    const aU = Number(a.updatedAt) || 0, bU = Number(b.updatedAt) || 0;
+    const aR = Number(a.resetAt) || 0, bR = Number(b.resetAt) || 0;
+    if (aR && aR >= bU) return a;
+    if (bR && bR >= aU) return b;
+    const byTag = {};
+    (Array.isArray(a.wrongTags) ? a.wrongTags : []).concat(Array.isArray(b.wrongTags) ? b.wrongTags : []).forEach(t => {
+      const k = String((t && t.tag) || ''); if (!k) return;
+      const cur = byTag[k];
+      if (!cur) { byTag[k] = { tag: k, ko: t.ko || TAGKO(k), w: Number(t.w) || 0, streak: Number(t.streak) || 0, mastered: !!t.mastered, repair: !!t.repair, last: Number(t.last) || 0 }; return; }
+      byTag[k] = Object.assign(cur, cloudMergeTag(cur, t));
+    });
+    const bySheet = {};
+    (Array.isArray(a.completedSheets) ? a.completedSheets : []).concat(Array.isArray(b.completedSheets) ? b.completedSheets : []).forEach(x => {
+      const k = String((x && x.id) || ''); if (!k) return;
+      const cur = bySheet[k];
+      if (!cur) { bySheet[k] = { id: k, best: Number(x.best) || 0, n: Number(x.n) || 0, at: Number(x.at) || 0 }; return; }
+      cur.best = Math.max(cur.best, Number(x.best) || 0);
+      cur.n = Math.max(cur.n, Number(x.n) || 0);
+      cur.at = Math.max(cur.at, Number(x.at) || 0);
+    });
+    const sa = a.streak || {}, sb = b.streak || {};
+    let streak;
+    if (String(sb.d || '') > String(sa.d || '')) streak = { d: String(sb.d || ''), n: Number(sb.n) || 0 };
+    else if (String(sb.d || '') < String(sa.d || '')) streak = { d: String(sa.d || ''), n: Number(sa.n) || 0 };
+    else streak = { d: String(sa.d || sb.d || ''), n: Math.max(Number(sa.n) || 0, Number(sb.n) || 0) };
+    return {
+      id: a.id || b.id, name: a.name || b.name,
+      xp: Math.max(Number(a.xp) || 0, Number(b.xp) || 0),
+      solved: Math.max(Number(a.solved) || 0, Number(b.solved) || 0),
+      correct: Math.max(Number(a.correct) || 0, Number(b.correct) || 0),
+      stamps: Math.max(Number(a.stamps) || 0, Number(b.stamps) || 0),
+      streak: streak,
+      wrongTags: Object.keys(byTag).map(k => byTag[k]),
+      completedSheets: Object.keys(bySheet).map(k => bySheet[k]),
+      updatedAt: Math.max(aU, bU), resetAt: Math.max(aR, bR)
+    };
+  }
+
+  function cloudLocalDoc() {
+    const profs = {};
+    Object.keys(PROFILES).forEach(id => {
+      const p = (id === CFG.profile && P) ? P : loadJSON(P_KEY + id, null);
+      if (!p || typeof p !== 'object') return;
+      profs[id] = cloudProfileOf(id, p);
+    });
+    return { v: 1, app: 'grammar-worksheet', code: CLOUD.code, device: cloudDevice(), pushedAt: new Date().toISOString(), profiles: profs };
+  }
+
+  /* 클라우드 기록을 이 기기에 반영 — 오답노트 원문·오늘 푼 수는 이 기기 것을 그대로 둔다 */
+  function cloudApplyProf(id, cp) {
+    if (!cp) return false;
+    const local = (id === CFG.profile && P) ? P : (loadJSON(P_KEY + id, null) || blankProfile());
+    const shape = p => JSON.stringify([p.xp, p.solved, p.correct, p.stamps, p.streak, p.tags, p.sheets, p.resetAt]);
+    const before = shape(local);
+    local.xp = Number(cp.xp) || 0;
+    local.solved = Number(cp.solved) || 0;
+    local.correct = Number(cp.correct) || 0;
+    local.stamps = Number(cp.stamps) || 0;
+    local.streak = { d: String((cp.streak && cp.streak.d) || ''), n: Number((cp.streak && cp.streak.n)) || 0 };
+    local.resetAt = Number(cp.resetAt) || 0;
+    const tags = (local.tags && typeof local.tags === 'object') ? local.tags : {};
+    (Array.isArray(cp.wrongTags) ? cp.wrongTags : []).forEach(t => {
+      if (!t || !t.tag) return;
+      const cur = tags[t.tag] || { w: 0, r: 0, streak: 0, mastered: false, repair: false, last: 0 };
+      tags[t.tag] = cloudMergeTag(cur, t);
+    });
+    local.tags = tags;
+    const sheets = (local.sheets && typeof local.sheets === 'object') ? local.sheets : {};
+    (Array.isArray(cp.completedSheets) ? cp.completedSheets : []).forEach(x => {
+      if (!x || !x.id) return;
+      const cur = sheets[x.id] || { best: 0, n: 0, at: 0 };
+      sheets[x.id] = {
+        best: Math.max(Number(cur.best) || 0, Number(x.best) || 0),
+        n: Number(cur.n) || Number(x.n) || 0,
+        at: Math.max(Number(cur.at) || 0, Number(x.at) || 0)
+      };
+    });
+    local.sheets = sheets;
+    if (before === shape(local)) return false;
+    local.updatedAt = Math.max(Number(local.updatedAt) || 0, Number(cp.updatedAt) || 0);
+    saveJSON(P_KEY + id, local);
+    return true;
+  }
+
+  /* 내용 서명 — 같은 내용이면 서버에 다시 쓰지 않는다 */
+  function cloudSig(profs) {
+    const ids = Object.keys(profs || {}).sort();
+    return JSON.stringify(ids.map(id => {
+      const p = profs[id] || {};
+      const st = p.streak || {};
+      const tags = (Array.isArray(p.wrongTags) ? p.wrongTags : []).map(t => [t.tag, t.w, t.streak, t.mastered ? 1 : 0, t.repair ? 1 : 0, t.last || 0].join(':')).sort().join(',');
+      const sheets = (Array.isArray(p.completedSheets) ? p.completedSheets : []).map(x => [x.id, x.best, x.n, x.at].join(':')).sort().join(',');
+      return [id, p.xp || 0, p.solved || 0, p.correct || 0, p.stamps || 0, st.d || '', st.n || 0, tags, sheets].join('|');
+    }));
+  }
+
+  function cloudHeaders() { return { apikey: CLOUD.key, Authorization: 'Bearer ' + CLOUD.key, 'Content-Type': 'application/json' }; }
+  function cloudRowUrl() {
+    return CLOUD.url + '/rest/v1/' + CLOUD.table + '?code=eq.' + encodeURIComponent(CLOUD.code) + '&select=code,data,updated_at';
+  }
+
+  function cloudSync(opts) {
+    opts = opts || {};
+    if (cloudBusy) { cloudQueued = true; return Promise.resolve('busy'); }
+    if (navigator.onLine === false) { cloudSet('offline'); return Promise.resolve('offline'); }
+    cloudBusy = true;
+    cloudSet('syncing');
+    let changedLocal = 0;
+    const localDoc = cloudLocalDoc();
+    return fetch(cloudRowUrl(), { headers: cloudHeaders(), cache: 'no-store' })
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(rows => {
+        const row = Array.isArray(rows) && rows.length ? rows[0] : null;
+        const remoteDoc = row && row.data && row.data.profiles ? row.data : null;
+        const merged = { v: 1, app: 'grammar-worksheet', code: CLOUD.code, device: cloudDevice(), pushedAt: new Date().toISOString(), profiles: {} };
+        Object.keys(PROFILES).forEach(id => {
+          const a = localDoc.profiles[id] || null;
+          const b = remoteDoc ? (remoteDoc.profiles || {})[id] || null : null;
+          const m = cloudMergeProf(a, b);
+          if (m) merged.profiles[id] = m;
+        });
+        Object.keys(merged.profiles).forEach(id => { if (cloudApplyProf(id, merged.profiles[id])) changedLocal++; });
+        const meta = cloudMeta();
+        meta.remoteAt = row ? String(row.updated_at || '') : '';
+        meta.lastPullAt = Date.now();
+        saveJSON(CLOUD_META, meta);
+        if (remoteDoc && cloudSig(remoteDoc.profiles) === cloudSig(merged.profiles)) return 'same';
+        return fetch(CLOUD.url + '/rest/v1/' + CLOUD.table + '?on_conflict=code', {
+          method: 'POST',
+          headers: Object.assign(cloudHeaders(), { Prefer: 'resolution=merge-duplicates,return=minimal' }),
+          body: JSON.stringify([{ code: CLOUD.code, data: merged, updated_at: new Date().toISOString() }]),
+          cache: 'no-store'
+        }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); const m = cloudMeta(); m.lastPushAt = Date.now(); saveJSON(CLOUD_META, m); return 'pushed'; });
+      })
+      .then(res => {
+        cloudSet('ok');
+        return res;
+      })
+      .catch(() => {
+        cloudSet(navigator.onLine === false ? 'offline' : 'error');
+        return 'error';
+      })
+      .then(res => {
+        cloudBusy = false;
+        if (cloudQueued) { cloudQueued = false; setTimeout(() => cloudSync({ quiet: true }), 300); }
+        if (changedLocal && !opts.quiet) cloudRefreshView();
+        return res;
+      });
+  }
+
+  /* 다른 기기 기록을 받았을 때 화면만 새로 그린다(학습지 푸는 중에는 건드리지 않는다) */
+  function cloudRefreshView() {
+    if (run) return;
+    loadProfile();
+    updateChrome();
+    if (view === 'home') renderHome();
+    else if (view === 'notes') renderNotes();
+    else if (view === 'manage') renderManage();
+  }
+
+  function cloudTouch() {
+    if (cloudTimer) clearTimeout(cloudTimer);
+    cloudTimer = setTimeout(() => { cloudTimer = null; cloudSync({ quiet: true }); }, 1200);
+  }
 
   function tagRec(tag) {
     if (!P.tags[tag]) P.tags[tag] = { w: 0, r: 0, streak: 0, mastered: false, repair: false, last: 0 };
@@ -978,6 +1238,7 @@
       '</div>' +
       '<div class="sec-title"><span class="em">💾</span> 기록</div>' +
       '<div class="paper mng">' +
+        '<button class="mrow" id="mCloud"><span class="ic">☁️</span><span class="tx"><b>가족 클라우드 (0623)</b><small>' + esc(cloudStatusText()) + '</small></span><span class="ar">' + (CL.state === 'ok' ? 'ON' : CL.state === 'error' || CL.state === 'offline' ? '—' : '…') + '</span></button>' +
         '<button class="mrow" id="mBackup"><span class="ic">📤</span><span class="tx"><b>JSON 백업</b><small>모든 프로필의 진도·오답노트를 파일로 저장</small></span><span class="ar">›</span></button>' +
         '<button class="mrow" id="mRestore"><span class="ic">📥</span><span class="tx"><b>백업 복원</b><small>보호자 PIN이 필요해요</small></span><span class="ar">›</span></button>' +
         '<button class="mrow" id="mPrintNote"><span class="ic">🖨️</span><span class="tx"><b>오답노트 인쇄</b><small>지금까지 틀린 문제를 A4 문제지로</small></span><span class="ar">›</span></button>' +
@@ -987,9 +1248,16 @@
         '<button class="mrow" id="mPin"><span class="ic">🔑</span><span class="tx"><b>보호자 PIN 바꾸기</b><small>초기화·복원에 쓰는 4자리</small></span><span class="ar">›</span></button>' +
         '<button class="mrow" id="mReset"><span class="ic">🧹</span><span class="tx"><b>이 프로필 기록 초기화</b><small>진도·XP·오답노트를 지워요</small></span><span class="ar">›</span></button>' +
       '</div>' +
-      '<p style="text-align:center;font-size:11px;color:var(--ink-3);margin:22px 0 8px">영어 문법 학습지 · Grammar Worksheet<br>기록은 이 기기(브라우저)에만 저장돼요.</p>';
+      '<p style="text-align:center;font-size:11px;color:var(--ink-3);margin:22px 0 8px">영어 문법 학습지 · Grammar Worksheet<br>기록은 이 기기에도 저장되고, 가족 클라우드(0623)와 자동으로 맞춰져요.</p>';
 
     $('#mProf').addEventListener('click', openProfilePicker);
+    $('#mCloud').addEventListener('click', () => {
+      cloudSet('syncing'); renderManage();
+      cloudSync({ quiet: false }).then(r => {
+        renderManage();
+        toast(r === 'error' ? '☁️ 클라우드에 연결하지 못했어요 — 이 기기에는 그대로 저장됐어요' : r === 'offline' ? '오프라인 — 이 기기에 저장하고 있어요' : '☁️ 가족 클라우드(0623)와 맞췄어요');
+      });
+    });
     $('#mSound').addEventListener('click', () => { CFG.sound = !CFG.sound; saveCfg(); renderManage(); });
     $('#mAuto').addEventListener('click', () => { CFG.autoTts = !CFG.autoTts; saveCfg(); renderManage(); });
     $('#mTheme').addEventListener('click', toggleTheme);
@@ -998,7 +1266,7 @@
     $('#mPrintNote').addEventListener('click', printNotes);
     $('#mPin').addEventListener('click', changePinFlow);
     $('#mReset').addEventListener('click', () => askPin('기록 초기화', '이 프로필의 진도·XP·오답노트를 모두 지워요. 되돌릴 수 없어요.', '지우기', () => {
-      P = blankProfile(); saveP(); go('home'); toast('기록을 지웠어요');
+      P = blankProfile(); P.resetAt = Date.now(); P.updatedAt = Date.now(); saveJSON(P_KEY + CFG.profile, P); cloudTouch(); go('home'); toast('기록을 지웠어요');
     }));
   }
 
@@ -1036,6 +1304,8 @@
           if (!obj || !obj.data) throw new Error('bad');
           Object.keys(obj.data).forEach(k => { if (obj.data[k]) saveJSON(P_KEY + k, obj.data[k]); });
           if (obj.cfg) { CFG = Object.assign(CFG, obj.cfg); saveCfg(); }
+          Object.keys(PROFILES).forEach(k => { const v = loadJSON(P_KEY + k, null); if (v) { v.updatedAt = Date.now(); saveJSON(P_KEY + k, v); } });
+          cloudTouch();
           loadProfile(); go('home'); toast('📥 복원 완료!');
         } catch (e) { toast('복원할 수 없는 파일이에요'); }
       };
@@ -1129,9 +1399,20 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
     }
+    /* ☁️ 가족 클라우드 — 시작할 때 한 번 받아 합치고, 다시 화면에 띄울 때 가볍게 확인 */
+    setTimeout(() => cloudSync({ quiet: false }), 400);
+    let lastVis = 0;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden || !run) return;
+      if (Date.now() - lastVis < 60000) return;
+      lastVis = Date.now();
+      cloudSync({ quiet: true });
+    });
+    window.addEventListener('online', () => cloudSync({ quiet: true }));
   }
   boot();
 
   /* 테스트·디버그용 */
-  window.__GW = { get run() { return run; }, get P() { return P; }, CFG: () => CFG, startSheet, startClinic, go, printRun, printNotes, printHTML, renderHome, renderNotes };
+  window.__GW = { get run() { return run; }, get P() { return P; }, CFG: () => CFG, startSheet, startClinic, go, printRun, printNotes, printHTML, renderHome, renderNotes,
+    cloud: { sync: cloudSync, status: () => CL, doc: cloudLocalDoc, merge: cloudMergeProf, code: CLOUD.code } };
 })();
