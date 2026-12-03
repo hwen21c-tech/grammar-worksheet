@@ -393,6 +393,10 @@ main { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding
 .tok.q { color: var(--orange); border-color: color-mix(in srgb, var(--orange) 40%, var(--rule-2)); }
 .tok.used { opacity: .22; pointer-events: none; }
 .blockpool { display: flex; flex-wrap: wrap; gap: 8px; }
+.ctxline {
+  font-family: 'Nunito', 'Noto Sans KR', sans-serif; font-size: 18px; font-weight: 800;
+  margin: 0 0 10px; color: var(--ink-2);
+}
 .tok.slot { background: var(--paper-2); }
 .tok.slot.bad { border-color: var(--red); background: var(--red-soft); }
 .tok.slot.good { border-color: var(--green); background: var(--green-soft); }
@@ -595,6 +599,23 @@ main { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding
 
 /* 인쇄 */
 #printArea { display: none; }
+@media (max-height: 560px) {
+  .topbar-in { padding: 4px 12px; }
+  .brand .mark { width: 30px; height: 30px; font-size: 15px; border-radius: 9px; }
+  .brand h1 { font-size: 13px; }
+  .brand small { display: none; }
+  .iconbtn { width: 30px; height: 30px; font-size: 14px; }
+  .chip { padding: 3px 8px; font-size: 11px; }
+  .legend-in { padding: 3px 12px; }
+  .sheet-head .namebar { display: none; }
+  .sheet-head .sub { display: none; }
+  .sheet-head { padding-top: 9px; }
+  .sheet-head h2 { font-size: 17px; }
+  .dots { padding-top: 9px; }
+  .qcard { padding-top: 10px; }
+  .hero { padding: 14px; }
+}
+
 @media print {
   body { background: #fff !important; }
   body::before { display: none; }
@@ -633,4 +654,16 @@ main { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding
 @media (min-width: 760px) {
   .hero h2 { font-size: 25px; }
   .stem { font-size: 23px; }
+}
+@media (min-width: 1000px) {
+  main { max-width: 1060px; padding: 22px 20px 90px; }
+  .topbar-in, .legend-in { max-width: 1060px; }
+  #view-home { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; align-items: start; }
+  #view-home > .hero,
+  #view-home > .sec-title,
+  #view-home > .rx,
+  #view-home > .note-head { grid-column: 1 / -1; }
+  #view-home > .sec-title { margin: 6px 2px -4px; }
+  .rx-grid { grid-template-columns: repeat(4, 1fr); }
+  #view-notes > .paper, #view-notes > .sec-title, #view-notes > div { max-width: 760px; margin-left: auto; margin-right: auto; }
 }

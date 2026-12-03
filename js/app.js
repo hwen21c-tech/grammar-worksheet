@@ -244,7 +244,7 @@
         '</div>' +
       '</div>' +
 
-      '<div class="sec-title"><span class="em">🎯</span> 오늘의 집중 처방 — 아린 약점 4종</div>' +
+      '<div class="sec-title"><span class="em">🎯</span> 오늘의 집중 처방 — ' + (p.id === 'arin' ? '아린 약점 4종' : '자주 틀리는 규칙 4종') + '</div>' +
       '<div class="paper rx">' +
         '<div class="rx-head"><div><h3>한 가지만 골라 9문제</h3><p>3번 연속 맞히면 그 규칙은 정복! (틀리면 0부터 다시)</p></div></div>' +
         '<div class="rx-grid">' + RX.map(r => {
@@ -533,7 +533,8 @@
     else if (q.kind === 'order') {
       const picked = [];
       const wrap = document.createElement('div');
-      wrap.innerHTML = '<div class="slots" id="slots"></div><div class="blockpool" id="pool"></div>' +
+      wrap.innerHTML = (q.ctx ? '<div class="ctxline">' + paint(q.ctx) + '</div>' : '') +
+        '<div class="slots" id="slots"></div><div class="blockpool" id="pool"></div>' +
         '<div class="checkbar"><button class="btn validate" id="chk" disabled>확인</button></div>';
       body.appendChild(wrap);
       const slots = $('#slots', wrap), pool = $('#pool', wrap), chk = $('#chk', wrap);
@@ -703,7 +704,8 @@
 
   function prize(q, cardEl) {
     P.xp = (P.xp || 0) + 10;
-    speak(q.kind === 'match' ? q.audio : (q.audio || ''), 0.9);
+    const say = q.kind === 'fix' ? (q.fixed || q.audio) : (q.audio || '');
+    speak(say, 0.9);
   }
   function bump() { P.xp = (P.xp || 0) + 2; }
 
@@ -753,13 +755,6 @@
     run.twinCount++;
     const at = Math.min(run.i + 3, run.items.length);
     run.items.splice(at, 0, twin);
-    // dots 업데이트
-    const dots = $('.dots');
-    if (dots) {
-      const i = document.createElement('i');
-      i.className = 'origin';
-      dots.appendChild(i);
-    }
     toast('🔁 같은 규칙을 ' + (at - run.i) + '문제 뒤에 다시 물어볼게요', 1900);
   }
 
@@ -1033,7 +1028,8 @@
     } else if (q.kind === 'fix') {
       body = '<div class="body en">' + q.words.map(w => esc(w.t)).join('　') + '</div><div class="opts">틀린 단어에 동그라미하고, 바르게 고쳐 쓰세요: ______</div>';
     } else if (q.kind === 'order') {
-      body = '<div class="body en">' + q.display.map((ix, k) => '(' + (k + 1) + ') ' + esc(q.tokens[ix].t)).join('　') + '</div>' +
+      body = (q.ctx ? '<div class="body en" style="font-size:12px;color:#444">' + esc(q.ctx) + '</div>' : '') +
+        '<div class="body en">' + q.display.map((ix, k) => '(' + (k + 1) + ') ' + esc(q.tokens[ix].t)).join('　') + '</div>' +
         '<div class="opts">번호를 순서대로 쓰세요: ______________________</div>';
     } else {
       body = '<div class="body en" style="display:flex;gap:20px"><div>' +

@@ -83,10 +83,13 @@
   const isVowel = w => /^[aeiou]/i.test(w);
 
   const IRREG = [
-    { b: 'go', p: 'went' }, { b: 'eat', p: 'ate' }, { b: 'see', p: 'saw' }, { b: 'make', p: 'made' },
-    { b: 'take', p: 'took' }, { b: 'buy', p: 'bought' }, { b: 'write', p: 'wrote' }, { b: 'run', p: 'ran' },
-    { b: 'swim', p: 'swam' }, { b: 'sing', p: 'sang' }, { b: 'drink', p: 'drank' }, { b: 'come', p: 'came' },
-    { b: 'get', p: 'got' }, { b: 'sleep', p: 'slept' }
+    { b: 'go', p: 'went', o: 'to school' }, { b: 'eat', p: 'ate', o: 'an apple' },
+    { b: 'see', p: 'saw', o: 'a movie' }, { b: 'make', p: 'made', o: 'a cake' },
+    { b: 'take', p: 'took', o: 'a bus' }, { b: 'buy', p: 'bought', o: 'a book' },
+    { b: 'write', p: 'wrote', o: 'a letter' }, { b: 'run', p: 'ran', o: 'to the park' },
+    { b: 'swim', p: 'swam', o: 'in the pool' }, { b: 'sing', p: 'sang', o: 'a song' },
+    { b: 'drink', p: 'drank', o: 'some milk' }, { b: 'come', p: 'came', o: 'home early' },
+    { b: 'get', p: 'got', o: 'a gift' }, { b: 'sleep', p: 'slept', o: 'well' }
   ];
 
   /* 오답 태그 (약점 카운터 단위) */
@@ -137,6 +140,20 @@
     return { kind: 'match', ask: ask || ASK.match, pairs: pairs.map(p => ({ l: p.l, r: p.r })), why };
   }
   const W = (t, c) => ({ t, c: c || 'x' });
+
+  /* 3인칭 단수 만들기 (-s / -es / -ies) */
+  function p3(v) {
+    if (/(s|sh|ch|x|z|o)$/.test(v)) return v + 'es';
+    if (/[^aeiou]y$/.test(v)) return v.slice(0, -1) + 'ies';
+    return v + 's';
+  }
+  /* 주어에 어울리는 be동사 보어 */
+  function beRest(r, s) {
+    if (s === 'It') return pick(r, ['happy', 'a cat', 'a book', 'very cold', 'on the desk', 'in the box']);
+    if (s === 'We' || s === 'They') return pick(r, ['happy', 'at school', 'very kind', 'hungry', 'ready', 'good students', 'my friends', 'late']);
+    if (s === 'I') return pick(r, ['happy', 'at school', 'very kind', 'hungry', 'ready', 'a good student', 'a teacher', 'late']);
+    return pick(r, ['happy', 'at school', 'very kind', 'hungry', 'ready', 'a good student', 'my friend', 'a teacher']);
+  }
 
   const G = {};
 
@@ -223,29 +240,28 @@
     tag: 'am_is_are_basic', step: 0, kinds: ['mc', 'fix', 'order', 'ox'],
     build(kind, r) {
       const s = pick(r, [['I', 'am'], ['You', 'are'], ['He', 'is'], ['She', 'is'], ['It', 'is'], ['We', 'are'], ['They', 'are']]);
-      const rest = pick(r, [['happy'], ['my friend'], ['at school'], ['very kind'], ['a good student'], ['hungry']]);
+      const rest = beRest(r, s[0]);
       const beList = ['am', 'is', 'are'];
+      const wrong = beList.filter(x => x !== s[1])[0];
       if (kind === 'mc') {
         return mc({
-          stem: `${s[0]} ___ ${rest[0]}`,
+          stem: `${s[0]} ___ ${rest}`,
           ask: '빈칸에 알맞은 be동사를 고르세요.',
           choices: beList, answer: beList.indexOf(s[1]), subs: ['I와 짝', 'He·She·It과 짝', 'You·We·They와 짝'],
-          audio: `${s[0]} ${s[1]} ${rest[0]}`,
+          audio: `${s[0]} ${s[1]} ${rest}`,
           why: `${s[0]} 뒤에는 ${s[1]}을 써요. I → am, He·She·It → is, You·We·They → are.`
         });
       }
       if (kind === 'ox') {
-        const wrong = beList.find(x => x !== s[1]);
         const good = r() < 0.5;
-        return ox(`${s[0]} ${good ? s[1] : wrong} ${rest[0]}`, good,
+        return ox(`${s[0]} ${good ? s[1] : wrong} ${rest}`, good,
           `${s[0]} 뒤에는 ${s[1]}이 와요. I → am, He·She·It → is, You·We·They → are.`);
       }
       if (kind === 'order') {
-        return order([[s[0], 's'], [s[1], 'v'], ...rest[0].split(' ').map(w => [w, 'x'])],
-          `${s[0]} ${s[1]} ${rest[0]}. 순서로 써요.`);
+        return order([[s[0], 's'], [s[1], 'v'], ...rest.split(' ').map(w => [w, 'x'])],
+          `${s[0]} ${s[1]} ${rest}. 순서로 써요.`);
       }
-      const wrong = beList.find(x => x !== s[1]);
-      return fix([W(s[0]), W(wrong), ...rest[0].split(' ').map(w => W(w))], 1, s[1], beList,
+      return fix([W(s[0]), W(wrong), ...rest.split(' ').map(w => W(w))], 1, s[1], beList,
         `${s[0]} 뒤에는 ${s[1]}을 써요. ${wrong} → ${s[1]}`);
     }
   };
@@ -255,29 +271,28 @@
     tag: 'be_negative', step: 1, kinds: ['mc', 'fix', 'ox', 'order'],
     build(kind, r) {
       const s = pick(r, [['I', "am not"], ['You', "aren't"], ['He', "isn't"], ['She', "isn't"], ['It', "isn't"], ['We', "aren't"], ['They', "aren't"]]);
-      const rest = pick(r, ['tired', 'at home', 'a teacher', 'hungry', 'ready', 'my friend']);
+      const rest = beRest(r, s[0]);
       const negList = ["isn't", "aren't", "am not"];
+      const wrong = negList.filter(x => x !== s[1])[0];
       if (kind === 'mc') {
         return mc({
           stem: `${s[0]} ___ ${rest}`,
           ask: '부정문 빈칸에 알맞은 말을 고르세요.',
           choices: negList, answer: negList.indexOf(s[1]),
           audio: `${s[0]} ${s[1]} ${rest}`,
-          why: `be동사 부정문은 be동사 뒤에 not을 붙여요. ${s[1]} = ${s[1].replace(' not', '').replace("n't", '')} + not`
+          why: `be동사 부정문은 be동사 뒤에 not을 붙여요. ${s[0]} → ${s[1]}`
         });
       }
       if (kind === 'ox') {
-        const wrong = s[0] === 'I' ? "aren't" : "isn't";
         const good = r() < 0.5;
         return ox(`${s[0]} ${good ? s[1] : wrong} ${rest}`, good,
           `${s[0]}의 부정은 ${s[1]}이에요. I는 am not, He·She·It은 isn't, You·We·They는 aren't.`);
       }
       if (kind === 'order') {
-        const parts = [[s[0], 's'], [s[1], 'v'], ...rest.split(' ').map(w => [w, 'x'])];
-        return order(parts, `부정문은 「주어 + be동사 + not」 순서예요. ${s[0]} ${s[1]} ${rest}.`);
+        return order([[s[0], 's'], [s[1], 'v'], ...rest.split(' ').map(w => [w, 'x'])],
+          `부정문은 「주어 + be동사 + not」 순서예요. ${s[0]} ${s[1]} ${rest}.`);
       }
-      const wrong = s[0] === 'I' ? "aren't" : "isn't";
-      return fix([W(s[0]), W(wrong), ...rest.split(' ').map(w => W(w))], 1, s[1], ["isn't", "aren't", 'am not'],
+      return fix([W(s[0]), W(wrong), ...rest.split(' ').map(w => W(w))], 1, s[1], negList,
         `${s[0]} 뒤에는 ${s[1]}이 와요. ${wrong} → ${s[1]}`);
     }
   };
@@ -293,8 +308,9 @@
         { s: 'it', be: 'Is', rest: 'a cat', ko: '그건 고양이야?' },
         { s: 'we', be: 'Are', rest: 'late', ko: '우리 늦었어?' }
       ]);
+      const wrong = t.be === 'Is' ? 'Are' : 'Is';
       if (kind === 'order') {
-        return order([[t.be, 'q'], [t.s, 's'], ...t.rest.split(' ').map(w => [w, 'x'])].map((p, i, arr) => i === arr.length - 1 ? [p[0] + '?', 'x'] : p),
+        return order([[t.be, 'q'], [t.s, 's'], ...t.rest.split(' ').map(w => [w, 'x'])],
           `의문문은 be동사를 주어 앞으로 보내요. ${t.be} ${t.s} ${t.rest}?`);
       }
       if (kind === 'mc') {
@@ -307,13 +323,11 @@
         });
       }
       if (kind === 'ox') {
-        const wrong = t.be === 'Is' ? 'Are' : 'Is';
         const good = r() < 0.5;
         return ox(`${good ? t.be : wrong} ${t.s} ${t.rest}?`, good,
           `${t.s}에는 ${t.be}를 써요. be동사 의문문은 「be동사 + 주어」 순서예요.`);
       }
-      const wrong = t.be === 'Is' ? 'Are' : 'Is';
-      return fix([W(t.be === 'Is' ? 'Is' : 'Are'), W(t.s), ...t.rest.split(' ').map(w => W(w))], 0,
+      return fix([W(wrong), W(t.s), ...t.rest.split(' ').map(w => W(w))], 0,
         t.be, ['Is', 'Are', 'Am'],
         `${t.s}에 맞는 be동사는 ${t.be}예요. ${wrong} → ${t.be}`);
     }
@@ -323,32 +337,35 @@
     tag: 'this_that', step: 1, kinds: ['mc', 'ox', 'fix'],
     build(kind, r) {
       const t = pick(r, [
-        { w: 'This', ko: '가까이 있는 하나', ex: 'This is my book.' },
-        { w: 'That', ko: '멀리 있는 하나', ex: 'That is your bag.' },
-        { w: 'These', ko: '가까이 있는 여러 개', ex: 'These are my pencils.' },
-        { w: 'Those', ko: '멀리 있는 여러 개', ex: 'Those are your shoes.' }
+        { w: 'This', ko: '가까이 있는 하나', ctx: '가까이에 있는', plural: false },
+        { w: 'That', ko: '멀리 있는 하나', ctx: '멀리 있는', plural: false },
+        { w: 'These', ko: '가까이 있는 여러 개', ctx: '가까이에 있는', plural: true },
+        { w: 'Those', ko: '멀리 있는 여러 개', ctx: '멀리 있는', plural: true }
       ]);
-      const plural = t.w === 'These' || t.w === 'Those';
-      const noun = plural ? pick(r, [['pencils', '연필들'], ['shoes', '신발들'], ['books', '책들'], ['apples', '사과들']]) : pick(r, [['book', '책'], ['bag', '가방'], ['cat', '고양이'], ['ball', '공']]);
+      const noun = t.plural
+        ? pick(r, [['pencils', '연필들'], ['shoes', '신발들'], ['books', '책들'], ['apples', '사과들']])
+        : pick(r, [['book', '책'], ['bag', '가방'], ['cat', '고양이'], ['ball', '공']]);
+      const be = t.plural ? 'are' : 'is';
+      const other = t.plural ? (t.w === 'These' ? 'Those' : 'These') : (t.w === 'This' ? 'That' : 'This');
       if (kind === 'mc') {
         const ch = ['This', 'That', 'These', 'Those'];
         return mc({
-          stem: `___ ${plural ? 'are' : 'is'} my ${noun[0]}`, ko: `(${t.ko}) 내 ${noun[1]}`,
+          stem: `___ ${be} my ${noun[0]}`, ko: `(${t.ko}) 내 ${noun[1]}`,
           ask: '괄호 설명에 맞는 말을 고르세요.',
           choices: ch, answer: ch.indexOf(t.w),
-          audio: `${t.w} ${plural ? 'are' : 'is'} my ${noun[0]}`,
+          audio: `${t.w} ${be} my ${noun[0]}`,
           why: `${t.ko}은 ${t.w}예요. 가까우면 this/these, 멀면 that/those, 여러 개면 these/those를 써요.`
         });
       }
       if (kind === 'ox') {
         const good = r() < 0.5;
-        const wrongW = plural ? (t.w === 'These' ? 'Those' : 'These') : (t.w === 'This' ? 'That' : 'This');
-        return ox(`${good ? t.w : wrongW} ${plural ? 'are' : 'is'} my ${noun[0]}`, good,
-          `${plural ? '여러 개' : '하나'}를 가리킬 때는 ${t.w}를 써요. ${plural ? '여러 개에는 be동사 are' : '하나에는 be동사 is'}도 함께 봐요.`);
+        return ox(`${good ? t.w : other} ${be} my ${noun[0]}`, good,
+          `(${t.ctx} 내 ${noun[1]}) → ${t.w} ${be} my ${noun[0]}. ${t.ko}은 ${t.w}를 써요.`,
+          { ko: t.ctx + ' 내 ' + noun[1] });
       }
-      const bad = plural ? 'is' : 'are';
-      return fix([W(t.w), W(bad), W('my'), W(noun[0])], 1, plural ? 'are' : 'is', ['is', 'are', 'am'],
-        `${plural ? '여러 개' : '하나'}를 가리키는 ${t.w} 뒤에는 ${plural ? 'are' : 'is'}를 써요.`);
+      const badBe = t.plural ? 'is' : 'are';
+      return fix([W(t.w), W(badBe), W('my'), W(noun[0])], 1, be, ['is', 'are', 'am'],
+        `${t.plural ? '여러 개' : '하나'}를 가리키는 ${t.w} 뒤에는 ${be}를 써요.`);
     }
   };
 
@@ -426,6 +443,8 @@
         { stem: 'the cats', tail: 'hungry?', aux: 'Are', right: 'Are the cats hungry?', typ: 'be' },
         { stem: 'Mina', tail: 'like apples?', aux: 'Does', right: 'Does Mina like apples?', typ: 'do' }
       ]);
+      const others = ['Is', 'Are', 'Do', 'Does'].filter(x => x !== t.aux);
+      const wrong = others[0];
       if (kind === 'mc') {
         const ch = ['Is', 'Are', 'Do', 'Does'];
         return mc({
@@ -435,12 +454,10 @@
         });
       }
       if (kind === 'ox') {
-        const wrong = t.aux === 'Is' ? 'Are' : t.aux === 'Are' ? 'Is' : 'Does';
         const good = r() < 0.5;
         return ox(`${good ? t.aux : wrong} ${t.stem} ${t.tail}`, good,
           `정답은 ${t.right} 예요. ${t.typ === 'be' ? 'be동사가 필요한 문장' : '일반동사가 필요한 문장'}이에요.`);
       }
-      const wrong = t.aux === 'Is' ? 'Are' : t.aux === 'Are' ? 'Is' : 'Do';
       const words = [W(wrong)].concat(t.stem.split(' ').map(w => W(w))).concat(t.tail.split(' ').map(w => W(w)));
       return fix(words, 0, t.aux, ['Is', 'Are', 'Do', 'Does'],
         `이 문장은 ${t.aux}로 시작해요. → ${t.right}`);
@@ -479,8 +496,10 @@
         return ox(`Does ${k.n} ${v.b} ${obj}? — Yes, ${good ? p : wrong} does.`, good,
           `${k.n}는 ${k.g === 'm' ? 'He' : 'She'}로 받아요. → Yes, ${p} does.`);
       }
-      return order([['Yes,', 'x'], [p, 's'], ['does.', 'v']],
+      const ord = order([['Yes,', 'x'], [p, 's'], ['does', 'v']],
         `대답은 「Yes, ${p} does.」 순서로 써요. 이름 대신 ${p}를 써요.`);
+      ord.ctx = `Does ${k.n} ${v.b} ${obj}?  —  ___`;
+      return ord;
     }
   };
 
@@ -520,23 +539,30 @@
     tag: 'present_prog', step: 2, kinds: ['mc', 'fix', 'ox', 'order'],
     build(kind, r) {
       const s = pick(r, [['I', 'am'], ['He', 'is'], ['She', 'is'], ['They', 'are'], ['We', 'are'], ['The cat', 'is'], ['You', 'are']]);
-      const v = pick(r, ING_VB);
-      const obj = pick(r, v.objs);
+      let v = pick(r, ING_VB);
+      let obj = pick(r, v.objs);
+      let guard = 0;
+      while (guard++ < 6 && s[0].toLowerCase().indexOf(obj.replace(/^(a|the) /, '')) >= 0) {
+        v = pick(r, ING_VB); obj = pick(r, v.objs);
+      }
       if (kind === 'mc') {
-        const ch = [`${s[1]} ${v.ing}`, v.s, `are ${v.ing}`, `${s[1]} ${v.b}`];
-        const uniq = [...new Set(ch)];
+        const right = `${s[1]} ${v.ing}`;
+        const ch = ['are ' + v.ing, v.s, 'are ' + v.b, right, s[1] + ' ' + v.b];
+        const uniq = [];
+        ch.forEach(x => { if (uniq.indexOf(x) < 0) uniq.push(x); });
+        const clipped = uniq.slice(0, 4);
+        if (clipped.indexOf(right) < 0) clipped[clipped.length - 1] = right;
         return mc({
           stem: `Look! ${s[0]} ___ ${obj} now.`,
           ask: '지금 하고 있는 일을 나타내는 말을 고르세요.',
-          choices: uniq, answer: uniq.indexOf(`${s[1]} ${v.ing}`),
+          choices: clipped, answer: clipped.indexOf(right),
           audio: `${s[0]} ${s[1]} ${v.ing} ${obj} now`,
           why: `지금 하고 있는 일은 「be동사 + 동사-ing」로 말해요. ${s[0]} → ${s[1]}, ${v.b} → ${v.ing}`
         });
       }
       if (kind === 'ox') {
         const good = r() < 0.5;
-        const bad = `${s[1]} ${v.b}`;
-        return ox(`${s[0]} ${good ? s[1] + ' ' + v.ing : bad} ${obj} now.`, good,
+        return ox(`${s[0]} ${good ? s[1] + ' ' + v.ing : s[1] + ' ' + v.b} ${obj} now.`, good,
           `「지금 ~하는 중」은 be동사 + -ing 예요. ${v.b} → ${v.ing}`);
       }
       if (kind === 'order') {
@@ -554,7 +580,11 @@
     tag: 'past_be', step: 3, kinds: ['mc', 'fix', 'ox'],
     build(kind, r) {
       const s = pick(r, [['I', 'was'], ['He', 'was'], ['She', 'was'], ['It', 'was'], ['You', 'were'], ['We', 'were'], ['They', 'were']]);
-      const rest = pick(r, ['at home yesterday', 'happy last night', 'at the park', 'very tired', 'a baby then']);
+      const plural = s[0] === 'You' || s[0] === 'We' || s[0] === 'They';
+      const rest = plural
+        ? pick(r, ['at home yesterday', 'happy last night', 'at the park', 'very tired', 'late for school'])
+        : pick(r, ['at home yesterday', 'happy last night', 'at the park', 'very tired', 'a baby then', 'hungry after school']);
+      const wrong = s[1] === 'was' ? 'were' : 'was';
       if (kind === 'mc') {
         const ch = ['am', 'is', 'was', 'were'];
         return mc({
@@ -564,12 +594,10 @@
         });
       }
       if (kind === 'ox') {
-        const wrong = s[1] === 'was' ? 'were' : 'was';
         const good = r() < 0.5;
         return ox(`${s[0]} ${good ? s[1] : wrong} ${rest}`, good,
           `${s[0]}의 과거 be동사는 ${s[1]}예요. I·He·She·It → was, You·We·They → were.`);
       }
-      const wrong = s[1] === 'was' ? 'were' : 'was';
       return fix([W(s[0]), W(wrong), ...rest.split(' ').map(w => W(w))], 1, s[1], ['was', 'were', 'is'],
         `${s[0]}의 과거는 ${s[1]}예요. ${wrong} → ${s[1]}`);
     }
@@ -615,8 +643,8 @@
       if (kind === 'ox') {
         const good = r() < 0.5;
         const wrong = it.b + 'ed';
-        return ox(`I ${good ? it.p : wrong} to school yesterday.`, good,
-          `${it.b}의 과거형은 ${it.p}예요. (불규칙 동사)`);
+        return ox(`I ${good ? it.p : wrong} ${it.o} yesterday.`, good,
+          `${it.b}의 과거형은 ${it.p}예요. (불규칙 동사) ${it.b} + ed → ${wrong} (X)`);
       }
       const wrong = it.b + 'ed';
       const ch = [it.p, wrong, it.b];
@@ -664,7 +692,9 @@
     tag: 'future_will', step: 4, kinds: ['mc', 'order', 'fix', 'ox'],
     build(kind, r) {
       const s = pick(r, ['I', 'He', 'She', 'They', 'We', 'You']);
-      const act = pick(r, ['visit grandma', 'play soccer', 'eat lunch', 'help you', 'clean my room', 'go to the park', 'make a cake']);
+      const acts = ['visit grandma', 'play soccer', 'eat lunch', 'clean the room', 'go to the park', 'make a cake', 'help you', 'read a book'];
+      const act = s === 'You' ? pick(r, acts.filter(a => a !== 'help you')) : pick(r, acts);
+      const actV = act.split(' ')[0];
       const time = pick(r, ['tomorrow', 'next week', 'tonight', 'this weekend']);
       if (kind === 'mc') {
         const ch = ['will', 'am', 'did', 'do'];
@@ -676,17 +706,20 @@
       }
       if (kind === 'ox') {
         const good = r() < 0.5;
-        const actV = act.split(' ')[0];
-        return ox(`${s} will ${good ? act : actV + 's ' + act.split(' ').slice(1).join(' ')} ${time}.`, good,
-          'will 뒤에는 동사원형! -s를 붙이지 않아요.');
+        const bad = p3(actV) + ' ' + act.split(' ').slice(1).join(' ');
+        return ox(`${s} will ${good ? act : bad} ${time}.`, good,
+          `will 뒤에는 동사원형! ${actV}에 -s를 붙이지 않아요.`);
       }
       if (kind === 'order') {
-        return order([[s, 's'], ['will', 'q'], ...act.split(' ').map(w => [w, 'v'])].map((p, i, arr) => i === arr.length - 1 ? [p[0] + ' ' + time, 'q'] : p),
-          `${s} will ${act} ${time}. 순서예요.`);
+        const parts = [[s, 's'], ['will', 'q']];
+        act.split(' ').forEach(w => parts.push([w, 'v']));
+        parts[parts.length - 1][0] += ' ' + time;
+        return order(parts, `${s} will ${act} ${time}. 순서예요.`);
       }
-      const actV = act.split(' ')[0];
-      return fix([W(s), W('will'), W(actV + 's'), ...act.split(' ').slice(1).map(w => W(w))], 2, actV, [actV, actV + 's', actV + 'ed'],
-        `will 뒤에는 동사원형 ${actV}를 써요. ${actV}s → ${actV}`);
+      const bad = p3(actV) + ' ' + act.split(' ').slice(1).join(' ');
+      const words = [W(s), W('will')].concat(bad.split(' ').map(w => W(w)));
+      return fix(words, 2, actV, [actV, p3(actV), actV + 'ed'],
+        `will 뒤에는 동사원형 ${actV}를 써요. ${bad} → ${actV}`);
     }
   };
 
@@ -727,69 +760,78 @@
         { s: 'I', m: 'can', act: 'swim very well', tail: '', ko: '나는 수영을 아주 잘할 수 있어' },
         { s: 'She', m: 'can', act: 'speak English', tail: '', ko: '그녀는 영어를 말할 수 있어' },
         { s: 'You', m: 'should', act: 'go to bed early', tail: '', ko: '일찍 자는 게 좋아' },
-        { s: 'He', m: 'must', act: 'wear a helmet', tail: '', ko: '헬멧을 꼭 써야 해' }
+        { s: 'He', m: 'must', act: 'wear a helmet', tail: '', ko: '헬멧을 꼭 써야 해' },
+        { s: 'We', m: 'should', act: 'study every day', tail: '', ko: '매일 공부하는 게 좋아' }
       ]);
+      const actV = t.act.split(' ')[0];
+      const badAct = p3(actV) + ' ' + t.act.split(' ').slice(1).join(' ');
       if (kind === 'mc') {
         const ch = ['can', 'must not', 'should', 'must'];
         return mc({
-          stem: `${t.s} ___ ${t.act}. ${t.tail}`, ko: t.ko, ask: '문장에 알맞은 조동사를 고르세요.',
+          stem: `${t.s} ___ ${t.act}.${t.tail ? ' ' + t.tail : ''}`, ko: t.ko, ask: '문장에 알맞은 조동사를 고르세요.',
           choices: ch, answer: ch.indexOf(t.m), audio: `${t.s} ${t.m} ${t.act}`,
           why: `${t.ko} → ${t.s} ${t.m} ${t.act}. 조동사 뒤에는 동사원형이 와요.`
         });
       }
       if (kind === 'ox') {
         const good = r() < 0.5;
-        const actV = t.act.split(' ')[0];
-        return ox(`${t.s} ${t.m} ${good ? t.act : actV + 's ' + t.act.split(' ').slice(1).join(' ')}.`, good,
+        return ox(`${t.s} ${t.m} ${good ? t.act : badAct}.`, good,
           '조동사(can/must/should) 뒤에는 항상 동사원형을 써요.');
       }
-      const actV = t.act.split(' ')[0];
-      return fix([W(t.s), W(t.m), W(actV + 's'), ...t.act.split(' ').slice(1).map(w => W(w))], 2, actV, [actV, actV + 's', actV + 'ing'],
-        `조동사 뒤에는 동사원형 ${actV}를 써요. ${actV}s → ${actV}`);
+      const words = [W(t.s), W(t.m)].concat(badAct.split(' ').map(w => W(w)));
+      return fix(words, 2, actV, [actV, actV + 's', actV + 'ing'],
+        `조동사 뒤에는 동사원형 ${actV}를 써요. ${badAct} → ${actV}`);
     }
   };
 
   G.s4_compare = {
     tag: 'comparative', step: 4, kinds: ['mc', 'fix', 'ox'],
     build(kind, r) {
-      const adj = pick(r, [
+      const WHO = [
         { b: 'tall', c: 'taller', s: 'the tallest' },
-        { b: 'big', c: 'bigger', s: 'the biggest' },
         { b: 'fast', c: 'faster', s: 'the fastest' },
-        { b: 'happy', c: 'happier', s: 'the happiest' },
-        { b: 'easy', c: 'easier', s: 'the easiest' },
-        { b: 'beautiful', c: 'more beautiful', s: 'the most beautiful' }
-      ]);
+        { b: 'strong', c: 'stronger', s: 'the strongest' },
+        { b: 'kind', c: 'kinder', s: 'the kindest' }
+      ];
+      const THING = [
+        { b: 'big', c: 'bigger', s: 'the biggest', n: 'box', kn: '상자' },
+        { b: 'easy', c: 'easier', s: 'the easiest', n: 'question', kn: '문제' },
+        { b: 'beautiful', c: 'more beautiful', s: 'the most beautiful', n: 'picture', kn: '그림' }
+      ];
       const k1 = pick(r, KIDS), k2 = pick(r, KIDS.filter(x => x.n !== k1.n));
+      const thing = r() < 0.5;
+      const adj = thing ? pick(r, THING) : pick(r, WHO);
+      const A = thing ? ('This ' + adj.n) : k1.n;
+      const B = thing ? ('that ' + adj.n) : k2.n;
+      const ko = thing ? ('이 ' + adj.kn + '이 저 ' + adj.kn + '보다 ...') : (k1.ko + ' vs ' + k2.ko);
+      const badCmp = adj.c.indexOf('more') === 0 ? adj.c.replace('more', 'most') : 'more ' + adj.c;
       if (kind === 'mc') {
-        const cmp = r() < 0.6;
-        if (cmp) {
+        const superQ = !thing && r() < 0.4;
+        if (superQ) {
           const ch = [adj.b, adj.c, adj.s];
           return mc({
-            stem: `${k1.n} is ___ than ${k2.n}.`, ask: '두 사람을 비교할 때 알맞은 말을 고르세요.',
-            choices: ch, answer: 1, audio: `${k1.n} is ${adj.c} than ${k2.n}`,
-            why: `둘을 비교할 때는 비교급 ${adj.c} + than을 써요.`
+            stem: `${k1.n} is ___ in the class.`, ask: '여럿 중에서 가장 ~할 때 알맞은 말을 고르세요.',
+            choices: ch, answer: 2, audio: `${k1.n} is ${adj.s} in the class`,
+            why: `여럿 중 최고는 최상급 ${adj.s} + in/of를 써요.`
           });
         }
         const ch = [adj.b, adj.c, adj.s];
         return mc({
-          stem: `${k1.n} is ___ in the class.`, ask: '여럿 중에서 가장 ~할 때 알맞은 말을 고르세요.',
-          choices: ch, answer: 2, audio: `${k1.n} is ${adj.s} in the class`,
-          why: `여럿 중 최고는 최상급 ${adj.s} + in/of를 써요.`
+          stem: `${A} is ___ than ${B}.`, ko: ko, ask: '두 가지를 비교할 때 알맞은 말을 고르세요.',
+          choices: ch, answer: 1, audio: `${A} is ${adj.c} than ${B}`,
+          why: `둘을 비교할 때는 비교급 ${adj.c} + than(~보다)을 써요.`
         });
       }
       if (kind === 'ox') {
         const good = r() < 0.5;
-        const bad = 'more ' + adj.c;
-        return ox(`${k1.n} is ${good ? adj.c : (adj.c.indexOf('more') === 0 ? adj.c : bad)} than ${k2.n}.`, good,
-          `${adj.c}는 이미 비교급이에요. more를 또 붙이지 않아요.`);
+        return ox(`${A} is ${good ? adj.c : badCmp} than ${B}.`, good,
+          `${adj.c}는 이미 비교급이에요. more를 또 붙이면 틀려요. → ${adj.c} than ${B}`);
       }
-      const isMore = adj.c.indexOf('more') === 0;
-      if (isMore) {
-        return fix([W(k1.n), W('is'), W('most'), W('beautiful'), W('than'), W(k2.n)], 2, 'more', ['more', 'most', 'much'],
-          `비교급은 more beautiful, 최상급은 the most beautiful이에요.`);
+      if (adj.c.indexOf('more') === 0) {
+        return fix([W(A), W('is'), W('most'), W(adj.c.split(' ')[1]), W('than'), W(B)], 2, 'more', ['more', 'most', 'much'],
+          `비교급은 more ${adj.c.split(' ')[1]}, 최상급은 the most ${adj.c.split(' ')[1]}이에요.`);
       }
-      return fix([W(k1.n), W('is'), W(adj.c), W('then'), W(k2.n)], 3, 'than', ['than', 'then', 'that'],
+      return fix([W(A), W('is'), W(adj.c), W('then'), W(B)], 3, 'than', ['than', 'then', 'that'],
         `비교할 때는 than(~보다)을 써요. then은 '그때'라는 뜻이에요.`);
     }
   };
@@ -799,34 +841,34 @@
     tag: 'preposition', step: 5, kinds: ['mc', 'fix', 'ox', 'order'],
     build(kind, r) {
       const t = pick(r, [
-        { p: 'in', s: 'The cat is', o: 'the box', ko: '상자 안에' },
-        { p: 'on', s: 'The book is', o: 'the desk', ko: '책상 위에' },
-        { p: 'under', s: 'The dog is', o: 'the table', ko: '탁자 아래에' },
-        { p: 'at', s: 'I get up', o: '7 o\'clock', ko: '7시에' },
-        { p: 'in', s: 'We swim', o: 'the pool', ko: '수영장 안에서' }
+        { p: 'in', s: 'The cat is', o: 'the box', ko: '고양이가 상자 안에 있어요' },
+        { p: 'on', s: 'The book is', o: 'the desk', ko: '책이 책상 위에 있어요' },
+        { p: 'under', s: 'The dog is', o: 'the table', ko: '강아지가 탁자 아래에 있어요' },
+        { p: 'at', s: 'I get up', o: '7 o\'clock', ko: '나는 7시에 일어나요' },
+        { p: 'in', s: 'We swim', o: 'the pool', ko: '우리는 수영장 안에서 수영해요' }
       ]);
+      const others = ['in', 'on', 'under', 'at'].filter(x => x !== t.p);
+      const wrong = others[0];
       if (kind === 'mc') {
         const ch = ['in', 'on', 'under', 'at'];
         return mc({
           stem: `${t.s} ___ ${t.o}.`, ko: t.ko, ask: '괄호 뜻에 맞는 전치사를 고르세요.',
           choices: ch, answer: ch.indexOf(t.p), audio: `${t.s} ${t.p} ${t.o}`,
-          why: `${t.ko} → ${t.p}. in은 안에, on은 위에, under는 아래에, at은 시각·장소에 써요.`
+          why: `${t.ko} → ${t.p}. in은 안에, on은 위에, under는 아래에, at은 시각에 써요.`
         });
       }
       if (kind === 'ox') {
-        const wrong = t.p === 'in' ? 'on' : t.p === 'on' ? 'in' : t.p === 'under' ? 'on' : 'in';
         const good = r() < 0.5;
         return ox(`${t.s} ${good ? t.p : wrong} ${t.o}.`, good,
-          `${t.ko} → ${t.p}를 써요.`);
+          `(${t.ko}) → ${t.p}를 써야 해요. ${wrong} → ${t.p}`, { ko: t.ko });
       }
       if (kind === 'order') {
         return order([[t.s, 's'], [t.p, 'q'], ...t.o.split(' ').map(w => [w, 'x'])],
           `${t.s} ${t.p} ${t.o}. 순서예요.`);
       }
-      const wrong = t.p === 'in' ? 'on' : 'in';
       const sWords = t.s.split(' ').map(w => W(w));
       return fix(sWords.concat([W(wrong)]).concat(t.o.split(' ').map(w => W(w))), sWords.length, t.p, ['in', 'on', 'under', 'at'],
-        `${t.ko} → ${t.p}. ${wrong} → ${t.p}`);
+        `(${t.ko}) → ${t.p}. ${wrong} → ${t.p}`);
     }
   };
 
@@ -834,12 +876,13 @@
     tag: 'conjunction', step: 5, kinds: ['mc', 'order', 'ox'],
     build(kind, r) {
       const t = pick(r, [
-        { a: 'I like apples', b: "I don't like bananas", c: 'but', ko: '사과는 좋아하지만 바나나는 싫어요' },
-        { a: 'He was late', b: 'his bus was late', c: 'because', ko: '그는 늦었어요, 버스가 늦었거든요' },
-        { a: 'I was tired', b: 'I went to bed early', c: 'so', ko: '피곤해서 일찍 잤어요' },
-        { a: 'She can sing', b: 'she can dance', c: 'and', ko: '그녀는 노래도 하고 춤도 춰요' },
-        { a: 'It was raining', b: 'we played outside', c: 'but', ko: '비가 오고 있었지만 밖에서 놀았어요' }
+        { a: 'I like apples', b: "I don't like bananas", c: 'but', bad: 'because', ko: '사과는 좋아하지만 바나나는 싫어요' },
+        { a: 'He was late', b: 'his bus was late', c: 'because', bad: 'so', ko: '그는 늦었어요, 버스가 늦었거든요' },
+        { a: 'I was tired', b: 'I went to bed early', c: 'so', bad: 'because', ko: '피곤해서 일찍 잤어요' },
+        { a: 'She can sing', b: 'she can dance', c: 'and', bad: 'but', ko: '그녀는 노래도 하고 춤도 춰요' },
+        { a: 'It was raining', b: 'we played outside', c: 'but', bad: 'because', ko: '비가 오고 있었지만 밖에서 놀았어요' }
       ]);
+      const wrong = t.bad;
       if (kind === 'mc') {
         const ch = ['and', 'but', 'because', 'so'];
         return mc({
@@ -849,10 +892,9 @@
         });
       }
       if (kind === 'ox') {
-        const wrong = t.c === 'but' ? 'and' : 'but';
         const good = r() < 0.5;
         return ox(`${t.a}, ${good ? t.c : wrong} ${t.b}.`, good,
-          `${t.ko} → ${t.c}를 써요.`);
+          `(${t.ko}) → ${t.c}를 써야 해요. ${wrong} → ${t.c}`, { ko: t.ko });
       }
       return order([[t.a + ',', 's'], [t.c, 'q'], ...t.b.split(' ').map(w => [w, 'x'])],
         `${t.a}, ${t.c} ${t.b}. 순서예요.`);
@@ -980,10 +1022,18 @@
     q.qid = gKey + '|' + kind + '|' + (seed >>> 0);
     q.ask = body.ask || ASK[kind];
     if (q.kind === 'order') {
+      const first = (q.tokens[0].t || '').toLowerCase().replace(/[^a-z]/g, '');
+      const isQ = ['do', 'does', 'did', 'is', 'are', 'am', 'was', 'were', 'can', 'will', 'must', 'should'].indexOf(first) >= 0;
+      const last = q.tokens[q.tokens.length - 1];
+      if (!/[.?!]$/.test(last.t)) last.t += isQ ? '?' : '.';
       q.display = stableShuffle(q.qid + '#d', q.tokens.map((_, i) => i));
       q.audio = q.tokens.map(t => t.t).join(' ');
     }
     if (q.kind === 'fix') {
+      const f0 = (q.words[0].t || '').toLowerCase().replace(/[^a-z]/g, '');
+      const isQF = ['do', 'does', 'did', 'is', 'are', 'am', 'was', 'were', 'can', 'will', 'must', 'should'].indexOf(f0) >= 0;
+      const lastW = q.words[q.words.length - 1];
+      if (!/[.?!]$/.test(lastW.t)) lastW.t += isQF ? '?' : '.';
       q.toChoices = stableShuffle(q.qid + '#c', q.toChoices || [q.to]);
       q.audio = q.words.map(w => w.t).join(' ');
       q.broken = q.words.map(w => w.t).join(' ');
