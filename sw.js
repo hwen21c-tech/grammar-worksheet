@@ -1,5 +1,5 @@
 /* 영어 문법 학습지 — Service Worker (네트워크 우선, no-store) */
-const CACHE = 'grammar-worksheet-v2';
+const CACHE = 'grammar-worksheet-v3';
 const CORE = ['./', './index.html', './css/style.css', './js/data.js', './js/app.js', './manifest.json', './icons/icon.svg'];
 
 self.addEventListener('install', e => {

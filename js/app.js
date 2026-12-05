@@ -24,23 +24,46 @@
   }
   function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
-  let CFG = Object.assign({ theme: 'light', profile: 'arin', sound: true, autoTts: true, pin: '0623', qcount: 9 }, loadJSON(CFG_KEY, {}));
+  let CFG = Object.assign({ theme: 'light', profile: 'arin', sound: true, autoTts: true, pin: '0623', qcount: 15 }, loadJSON(CFG_KEY, {}));
   if (!PROFILES[CFG.profile]) CFG.profile = 'arin';
   let P = null;
 
-  /* 학습지 문항 수 (9 / 15 / 20) */
-  const QCOUNTS = [9, 15, 20];
-  function qCount() { const n = Number(CFG.qcount); return QCOUNTS.indexOf(n) >= 0 ? n : 9; }
+  /* 학습지 문항 수 (10 / 15 / 20 / 30) — 기본 15문제 */
+  const QCOUNTS = [10, 15, 20, 30];
+  function qCount() { const n = Number(CFG.qcount); return QCOUNTS.indexOf(n) >= 0 ? n : 15; }
 
   /* 약점 카드 아이콘 */
   const TAG_EM = {
     pronoun_basic: '🙋', a_an_s: '🍎', am_is_are_basic: '🧩',
+    dem_basic: '👉', possess_adj: '🏷️', adjective_basic: '🎨', prep_basic: '📦',
     be_negative: '🚫', be_question: '❓', this_that: '👉', pronoun_replace: '🔄',
+    verb_basic: '🏃', imperative: '📣', there_is: '🏠', possess_pron: '🔑',
     do_does: '🔀', is_are: '⚖️', pronoun_answer: '👤', does_base_verb: '🧲', present_prog: '🏃',
+    do_neg: '🙅', frequency: '⏰', prog_negq: '❓',
     past_be: '🕰️', past_did: '📜', irregular_past: '🌀', past_prog: '🎞️',
+    past_reg: '📝', past_neg: '🙅',
     future_will: '🔮', going_to: '🗓️', modal: '🔑', comparative: '📏',
-    preposition: '📍', conjunction: '🔗', word_order: '🧱', qna: '💬'
+    can_modal: '💪', may_modal: '🙏', must_modal: '⚠️', should_modal: '💡', superlative: '🥇',
+    preposition: '📍', conjunction: '🔗', word_order: '🧱', qna: '💬',
+    time_prep: '🕒', wh_question: '❔', infinitive: '➡️', gerund: '🔁',
+    present_perfect: '✅', passive: '🔄', relative: '🧩'
   };
+
+  /* ---------- ★ 3단계 마스터 ----------
+     한 장을 끝까지 풀 때마다 회독 1회. 별은 회독 수(최대 3)이고,
+     예전에 만든 기록(runs 없음)은 완료 1회 = ★1로 자연스럽게 이어진다. */
+  function sheetRuns(rec) {
+    if (!rec) return 0;
+    const r = Number(rec.runs) || 0;
+    return r > 0 ? r : 1;
+  }
+  function starTxt(n) {
+    const k = Math.max(0, Math.min(3, n | 0));
+    return '★★★'.slice(0, k) + '☆☆☆'.slice(0, 3 - k);
+  }
+  function totalStars() {
+    return GW.SHEETS.reduce((a, s) => a + Math.min(3, sheetRuns(P.sheets[s.id])), 0);
+  }
 
   /* ---------- 이름 마이그레이션 (아린 → 첫째) ----------
      프로필 키(id)는 'arin' 그대로 두어 기존 진도·오답노트가 그대로 살아 있고,
@@ -74,6 +97,8 @@
   function loadProfile() {
     P = Object.assign(blankProfile(), loadJSON(P_KEY + CFG.profile, {}));
     P.tags = P.tags || {}; P.notes = P.notes || {}; P.sheets = P.sheets || {}; P.replays = P.replays || {};
+    /* 예전 기록 호환: 학습지 기록이 있는데 runs가 없으면 완료 1회(★1)로 본다 */
+    Object.keys(P.sheets).forEach(sid => { const r = P.sheets[sid]; if (r && !Number(r.runs)) r.runs = 1; });
     if (!P.day) P.day = { d: '', n: 0 };
     if (!P.streak) P.streak = { d: '', n: 0 };
   }
@@ -142,7 +167,7 @@
     });
     const sheets = Object.keys(p.sheets || {}).map(sid => {
       const x = p.sheets[sid] || {};
-      return { id: sid, best: Number(x.best) || 0, n: Number(x.n) || 0, at: Number(x.at) || 0 };
+      return { id: sid, best: Number(x.best) || 0, n: Number(x.n) || 0, at: Number(x.at) || 0, runs: Number(x.runs) || 1 };
     });
     const st = p.streak || {};
     return {
@@ -190,10 +215,11 @@
     (Array.isArray(a.completedSheets) ? a.completedSheets : []).concat(Array.isArray(b.completedSheets) ? b.completedSheets : []).forEach(x => {
       const k = String((x && x.id) || ''); if (!k) return;
       const cur = bySheet[k];
-      if (!cur) { bySheet[k] = { id: k, best: Number(x.best) || 0, n: Number(x.n) || 0, at: Number(x.at) || 0 }; return; }
+      if (!cur) { bySheet[k] = { id: k, best: Number(x.best) || 0, n: Number(x.n) || 0, at: Number(x.at) || 0, runs: Number(x.runs) || 1 }; return; }
       cur.best = Math.max(cur.best, Number(x.best) || 0);
       cur.n = Math.max(cur.n, Number(x.n) || 0);
       cur.at = Math.max(cur.at, Number(x.at) || 0);
+      cur.runs = Math.max(Number(cur.runs) || 1, Number(x.runs) || 1);
     });
     const sa = a.streak || {}, sb = b.streak || {};
     let streak;
@@ -249,7 +275,8 @@
       sheets[x.id] = {
         best: Math.max(Number(cur.best) || 0, Number(x.best) || 0),
         n: Number(cur.n) || Number(x.n) || 0,
-        at: Math.max(Number(cur.at) || 0, Number(x.at) || 0)
+        at: Math.max(Number(cur.at) || 0, Number(x.at) || 0),
+        runs: Math.max(Number(cur.runs) || 0, Number(x.runs) || 0) || 1
       };
     });
     local.sheets = sheets;
@@ -266,7 +293,7 @@
       const p = profs[id] || {};
       const st = p.streak || {};
       const tags = (Array.isArray(p.wrongTags) ? p.wrongTags : []).map(t => [t.tag, t.w, t.streak, t.mastered ? 1 : 0, t.repair ? 1 : 0, t.last || 0].join(':')).sort().join(',');
-      const sheets = (Array.isArray(p.completedSheets) ? p.completedSheets : []).map(x => [x.id, x.best, x.n, x.at].join(':')).sort().join(',');
+      const sheets = (Array.isArray(p.completedSheets) ? p.completedSheets : []).map(x => [x.id, x.best, x.n, x.at, x.runs || 1].join(':')).sort().join(',');
       return [id, p.xp || 0, p.solved || 0, p.correct || 0, p.stamps || 0, st.d || '', st.n || 0, tags, sheets].join('|');
     }));
   }
@@ -521,15 +548,22 @@
     const stepCards = GW.STEPS.map(st => {
       const sheets = GW.SHEETS.filter(s => s.step === st.n);
       const done = sheets.filter(s => P.sheets[s.id]).length;
+      const stStars = sheets.reduce((a, s) => a + Math.min(3, sheetRuns(P.sheets[s.id])), 0);
       return '<div class="paper step">' +
         '<div class="step-head"><span class="step-emoji">' + st.emoji + '</span>' +
         '<span class="step-info"><b>Step ' + st.n + ' · ' + esc(st.title) + '</b><small>' + esc(st.who) + '</small></span>' +
-        '<span class="step-prog"><span class="ring">' + done + '/' + sheets.length + '</span></span></div>' +
+        '<span class="step-prog"><span class="ring">' + done + '/' + sheets.length + '</span>' +
+        '<small class="starcnt">★' + stStars + '/' + (sheets.length * 3) + '</small></span></div>' +
         '<div class="sheets">' + sheets.map(s => {
           const rec = P.sheets[s.id];
+          const runs = sheetRuns(rec);
+          const att = Number(P.replays[s.id]) || 0;
+          const info = att > runs ? (att + 1) + '회차 도전' : (runs ? '완료 ' + runs + '회' : '');
           return '<button class="sheetrow" data-sheet="' + s.id + '">' +
             '<span class="no">' + s.id.replace('-', ' ') + '</span>' +
-            '<span class="t"><b>' + esc(s.title) + '</b><small>' + esc(s.sub) + ' · ' + qCount() + '문제</small></span>' +
+            '<span class="t"><b>' + esc(s.title) + '</b><small>' + esc(s.sub) + ' · ' + qCount() + '문제' +
+              (info ? ' · ' + esc(info) : '') + '</small></span>' +
+            '<span class="stars" aria-label="별 ' + Math.min(3, runs) + '/3">' + starTxt(runs) + '</span>' +
             '<span class="st ' + (rec ? 'done' : '') + '">' + (rec ? (rec.best >= 80 ? '⭕' : '✓') : '▶') + '</span>' +
             '</button>';
         }).join('') + '</div></div>';
@@ -559,6 +593,8 @@
           '<div class="stat"><b>' + (P.stamps || 0) + '</b><span>도장</span></div>' +
           '<div class="stat"><b>' + masteredCount() + '</b><span>정복한 규칙</span></div>' +
         '</div>' +
+        '<p class="herometa">⭐ 모은 별 <b>' + totalStars() + '</b> / ' + (GW.SHEETS.length * 3) +
+          ' · 📚 학습지 <b>' + GW.SHEETS.length + '</b>장 · 3회독으로 ★★★ 마스터</p>' +
       '</div>' +
 
       '<div class="qcbar"><span class="qc-label">📝 학습지 한 장에</span>' + qSel + '</div>' +
@@ -679,12 +715,14 @@
     }).join('');
 
     const kindLabel = { mc: '빈칸 고르기', ox: 'O · X', fix: '틀린 곳 고치기', order: '단어 조립', match: '짝꿍 연결' }[q.kind];
+    const lv = run.mode === 'sheet' ? GW.levelOf(run.salt) : 0;
     el.innerHTML =
       '<div class="sheetwrap">' +
         '<div class="paper">' +
           '<div class="sheet-head">' +
             '<div class="sheet-meta"><button class="iconbtn" id="backBtn" aria-label="그만하기" style="width:28px;height:28px;font-size:13px">←</button>' +
-            '<span>' + esc(run.id.replace('-', ' ')) + '</span><span>·</span><span>Step ' + run.step + '</span><span>·</span><span>' + total + '문제</span></div>' +
+            '<span>' + esc(run.id.replace('-', ' ')) + '</span><span>·</span><span>Step ' + run.step + '</span><span>·</span><span>' + total + '문제</span>' +
+            (lv ? '<span>·</span><span class="roundpill">' + GW.LEVEL_TAG[lv] + ' · ' + run.salt + '회차</span>' : '') + '</div>' +
             '<h2>' + esc(run.title) + '</h2>' +
             '<p class="sub">' + esc(run.sub || '') + '</p>' +
             '<div class="namebar"><span>이름</span><span class="line"></span><span>' + today() + '</span></div>' +
@@ -1121,12 +1159,20 @@
     const right = run.res.filter(r => r && r.ok).length;
     const pct = Math.round(right / total * 100);
     const stampTxt = pct >= 90 ? '참 잘했어요!' : pct >= 70 ? '수고했어요!' : '끝까지 했어요!';
+    let starLine = '', againLabel = '이 학습지 다시 풀기 (새 문제)';
     if (run.mode === 'sheet') {
       const prev = P.sheets[run.id];
-      P.sheets[run.id] = { best: Math.max(prev ? prev.best : 0, pct), n: total, at: Date.now() };
+      const runs = sheetRuns(prev) + 1;
+      P.sheets[run.id] = { best: Math.max(prev ? prev.best : 0, pct), n: total, at: Date.now(), runs: runs };
       P.xp = (P.xp || 0) + 20;
       if (pct >= 80) P.stamps = (P.stamps || 0) + 1;
       saveP();
+      const stars = Math.min(3, runs);
+      starLine = '<p class="starrow"><span class="stars big">' + starTxt(stars) + '</span> ' +
+        (runs >= 3 ? '★★★ 마스터! 이 장을 ' + runs + '번 완주했어요'
+          : runs === 1 ? '★1 완료 — 다음엔 ★★2 응용 문제가 나와요'
+          : '★★2 완료 — 다음엔 ★★★3 함정 문제가 나와요') + '</p>';
+      againLabel = '이 학습지 다시 풀기 (' + starTxt(Math.min(3, runs + 1)) + ' 새 문제)';
     } else {
       P.xp = (P.xp || 0) + 10; saveP();
     }
@@ -1138,11 +1184,12 @@
         '<div class="stamp"><div class="ring"><span>도장 쾅!<br>' + today().slice(5).replace('-', '.') + '</span><b>' + stampTxt + '</b></div></div>' +
         '<h2>' + total + '문제 중 ' + right + '문제 정답</h2>' +
         '<div class="score">' + pct + '<small>%</small></div>' +
+        starLine +
         '<p class="note">' + weakTxt + '</p>' +
         (run.mode === 'clinic' ? '<p class="note">' + (pct >= 100 ? '🎓 오늘은 이 규칙, 완벽해요!' : '틀린 문제는 다시 클리닉으로 나와요.') + '</p>' : '') +
         '<div class="acts">' +
           (wrongTags.length ? '<button class="btn red" id="reclinic">🩺 틀린 규칙만 다시 풀기</button>' : '') +
-          '<button class="btn" id="again">이 학습지 다시 풀기 (새 문제)</button>' +
+          '<button class="btn" id="again">' + againLabel + '</button>' +
           '<button class="btn ghost" id="printBtn">🖨️ 이 학습지 인쇄하기</button>' +
           '<button class="btn ghost" id="homeBtn">홈으로</button>' +
         '</div>' +
