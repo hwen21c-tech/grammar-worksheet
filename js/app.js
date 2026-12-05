@@ -638,10 +638,12 @@
     const n = QCOUNTS.indexOf(Number(count)) >= 0 ? Number(count) : qCount();
     const salt = (P.replays[sheetId] || 0) + 1;
     P.replays[sheetId] = salt; saveP();
-    let items = GW.buildSheetItems(sheet, salt, n);
+    /* 난이도(별)는 완주 횟수로 — ★1을 끝내야 ★★2, ★★2를 끝내야 ★★★3 */
+    const level = Math.min(3, sheetRuns(P.sheets[sheetId]) + 1);
+    let items = GW.buildSheetItems(sheet, salt, n, level);
     run = {
       id: sheet.id, title: sheet.title, sub: sheet.sub, step: sheet.step,
-      items: items, i: 0, res: [], mode: 'sheet', tags: {}, twinCount: 0, startTs: Date.now(), salt: salt
+      items: items, i: 0, res: [], mode: 'sheet', tags: {}, twinCount: 0, startTs: Date.now(), salt: salt, level: level
     };
     injectReview(run);
     renderSheet();
@@ -715,7 +717,7 @@
     }).join('');
 
     const kindLabel = { mc: '빈칸 고르기', ox: 'O · X', fix: '틀린 곳 고치기', order: '단어 조립', match: '짝꿍 연결' }[q.kind];
-    const lv = run.mode === 'sheet' ? GW.levelOf(run.salt) : 0;
+    const lv = run.mode === 'sheet' ? (run.level || GW.levelOf(run.salt)) : 0;
     el.innerHTML =
       '<div class="sheetwrap">' +
         '<div class="paper">' +

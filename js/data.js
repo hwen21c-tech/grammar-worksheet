@@ -2776,10 +2776,12 @@
 
   /* 시트 빌드: salt(회차)가 커지면 같은 학습지도 새 문제가 되고,
      문항 수도 원하는 만큼(10/15/20/30) 채운다. */
-  function buildSheetItems(sheet, salt, count) {
+  function buildSheetItems(sheet, salt, count, levelIn) {
     const base = sheet.items || [];
     const want = Math.max(1, count || base.length);
-    const level = levelOf(salt);
+    /* 난이도는 '완주한 횟수'로 정해진다(기본은 회차). 몇 번 열어 봤는지와 무관하게
+       ★1을 끝내야 ★★2, ★★2를 끝내야 ★★★3이 나온다. */
+    const level = levelIn || levelOf(salt);
     const out = [];
     const seen = {};
     for (let idx = 0; idx < want; idx++) {
